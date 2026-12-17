@@ -6,9 +6,9 @@ PlantAX is a portfolio monorepo built around a fictional crude distillation unit
 
 > The customer, data, incident cases and safety documents are all fictional.
 
-[![3D digital twin equipment tour — pump P-101 in a degradation warning](docs/media/twin-tour.webp)](docs/media/twin-tour.mp4)
+https://github.com/user-attachments/assets/96f0a8cd-d84c-4344-a179-a3b557f477f6
 
-<sub>A 30-second equipment tour of the 3D digital twin (click for the MP4). The camera glides from the plant overview to column C-101, fired heater H-101, crude feed pump P-101 and gas detector GD-101, then back, orbiting each one. Each stop opens a panel with live tags, anomaly contributors and open work orders or permits; P-101 shows its degradation warning (vibration and bearing temperature out of range).</sub>
+<sub>A 30-second equipment tour of the 3D digital twin ([source MP4](docs/media/twin-tour.mp4)). The camera glides from the plant overview to column C-101, fired heater H-101, crude feed pump P-101 and gas detector GD-101, then back, orbiting each one. Each stop opens a panel with live tags, anomaly contributors and open work orders or permits; P-101 shows its degradation warning (vibration and bearing temperature out of range).</sub>
 
 ## Screens
 
