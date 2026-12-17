@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>PlantAX.EdgeCollector.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Grpc.AspNetCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../edge-collector/PlantAX.EdgeCollector.csproj" />
+    <ProjectReference Include="../../plant-sim-opcua/PlantAX.PlantSimOpcUa.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../PlantAX.PlantSimOpcUa.Tests/FakeProcessSim.cs" Link="Shared/FakeProcessSim.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

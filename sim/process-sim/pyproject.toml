@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "plantax-process-sim"
+version = "1.0.0"
+description = "PlantAX CDU process simulator (REST, gRPC, Modbus TCP)"
+readme = "README.md"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "fastapi==0.168.1",
+    "uvicorn==0.58.0",
+    "pydantic==2.14.4",
+    "grpcio==1.86.1",
+    "protobuf==7.37.0",
+    "pymodbus==3.16.3",
+    "numpy==2.5.5",
+    "prometheus-client==0.27.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "grpcio-tools==1.86.1",
+    "pytest==9.2.0",
+    "httpx==0.29.0",
+]
+
+[project.scripts]
+process-sim = "process_sim.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["process_sim*", "plantsim*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning", "ignore:Using `httpx` with `starlette.testclient`"]

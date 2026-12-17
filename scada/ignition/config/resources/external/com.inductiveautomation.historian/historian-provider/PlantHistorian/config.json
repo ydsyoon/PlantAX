@@ -1,0 +1,15 @@
+{
+  "profile": {
+    "type": "CoreHistorian"
+  },
+  "settings": {
+    "dataDeduplication": false,
+    "maintenanceSettings": {
+      "directory": "",
+      "maintenanceAge": 30,
+      "maintenanceAgeUnits": "DAY",
+      "strategy": "PRUNE"
+    },
+    "partitionInterval": "DAY"
+  }
+}

@@ -1,0 +1,20 @@
+{"id": "Q01", "question": "작업 전 가스측정 합격 기준은 무엇인가요?", "expectedDocIds": ["SOP-GAS-001", "SOP-PTW-001"], "expectedKeywords": ["10 ppm", "19.5"], "groundTruth": "H2S 10 ppm 미만, 가연성가스 10 %LEL 미만(화기작업 1 %LEL 미만), 산소 19.5~23.5 %."}
+{"id": "Q02", "question": "화기작업 시 가연성가스 기준은 몇 %LEL 미만이어야 하나요?", "expectedDocIds": ["SOP-GAS-001", "SOP-HOT-001", "SOP-PTW-001"], "expectedKeywords": ["1 %LEL"], "groundTruth": "화기작업은 1 %LEL 미만이어야 한다."}
+{"id": "Q03", "question": "가스측정 결과는 몇 시간 동안 유효한가요?", "expectedDocIds": ["SOP-GAS-001", "SOP-PTW-001"], "expectedKeywords": ["2시간"], "groundTruth": "측정 결과는 2시간 동안 유효하며 이후 재측정한다."}
+{"id": "Q04", "question": "P-101 펌프 정비 시 에너지 격리 지점은 어디인가요?", "expectedDocIds": ["SOP-PUMP-001"], "expectedKeywords": ["P-101-MV-01", "MCC-2"], "groundTruth": "흡입 밸브 P-101-MV-01, 토출 밸브 P-101-MV-02, 맹판 지점, 드레인 밸브, MCC-2 모터 차단기."}
+{"id": "Q05", "question": "P-101 메커니컬 씰 교체 중 황화수소 노출 사고의 근본 원인은?", "expectedDocIds": ["INC-2025-007"], "expectedKeywords": ["퍼지"], "groundTruth": "개방 지점 가스측정 미실시, 퍼지 생략, 개인용 감지기 미착용, 사고사례 미반영."}
+{"id": "Q06", "question": "H2S 2차 경보 농도에서 어떻게 해야 하나요?", "expectedDocIds": ["MSDS-H2S-001", "SOP-GAS-001"], "expectedKeywords": ["15 ppm", "대피"], "groundTruth": "15 ppm 2차 경보에서 즉시 풍상측으로 대피한다."}
+{"id": "Q07", "question": "황화수소는 냄새로 감지할 수 있나요?", "expectedDocIds": ["MSDS-H2S-001"], "expectedKeywords": ["후각"], "groundTruth": "고농도에서는 후각이 마비되어 냄새로 판단하면 안 된다."}
+{"id": "Q08", "question": "H-101 버너 재점화 시 역화를 막으려면 어떻게 해야 하나요?", "expectedDocIds": ["SOP-HOT-001", "INC-2026-002", "MSDS-FG-001"], "expectedKeywords": ["퍼지"], "groundTruth": "점화 실패 시 연료 차단, 연소실 퍼지, 가스측정 후 재점화하고 관측창 정면에 서지 않는다."}
+{"id": "Q09", "question": "가열로 화기작업 후 화재감시자는 얼마 동안 감시해야 하나요?", "expectedDocIds": ["SOP-HOT-001"], "expectedKeywords": ["30분"], "groundTruth": "작업 중과 종료 후 최소 30분 동안 감시한다."}
+{"id": "Q10", "question": "C-101 밀폐공간 출입 시 감시인의 역할은?", "expectedDocIds": ["SOP-CSE-001"], "expectedKeywords": ["감시인"], "groundTruth": "맨홀 밖에 상시 배치되어 출입자 명단과 시간을 기록하고 내부로 들어가지 않으며 외부에서 구조한다."}
+{"id": "Q11", "question": "증류탑 맨홀 개방 후 황화철 자연발화를 막는 방법은?", "expectedDocIds": ["INC-2026-005", "SOP-CSE-001"], "expectedKeywords": ["물"], "groundTruth": "물 세척과 퇴적물 습윤 유지, 개방 후 온도·CO 관찰, 물 호스 준비."}
+{"id": "Q12", "question": "전기작업에서 무전압은 어떻게 확인하나요?", "expectedDocIds": ["SOP-ELEC-001"], "expectedKeywords": ["검전기"], "groundTruth": "검전기로 무전압을 확인하고 검전기 정상 동작을 작업 전후 확인한다."}
+{"id": "Q13", "question": "공정 구역 공통 필수 보호구는 무엇인가요?", "expectedDocIds": ["GUIDE-PPE-001"], "expectedKeywords": ["안전모", "조끼"], "groundTruth": "안전모, 보안경, 안전화, 방염 작업복, 고시인성 조끼."}
+{"id": "Q14", "question": "작업허가 상태는 어떤 순서로 진행되나요?", "expectedDocIds": ["SOP-PTW-001"], "expectedKeywords": ["승인"], "groundTruth": "신청→위험성평가→가스측정 대기→LOTO 대기→승인 대기→승인→작업 중→종료."}
+{"id": "Q15", "question": "같은 설비에 동시작업 허가가 겹치면 어떻게 처리하나요?", "expectedDocIds": ["SOP-PTW-001"], "expectedKeywords": ["경고"], "groundTruth": "생성 시 경고하고 승인은 거부한다."}
+{"id": "Q16", "question": "나프타 증기가 위험한 이유는?", "expectedDocIds": ["MSDS-HC-001"], "expectedKeywords": ["증기"], "groundTruth": "쉽게 증발해 가연성 증기를 만들고 공기보다 무거워 점화원까지 이동할 수 있다."}
+{"id": "Q17", "question": "배출 용기의 정전기 착화를 막으려면?", "expectedDocIds": ["MSDS-HC-001", "SOP-PUMP-001"], "expectedKeywords": ["접지"], "groundTruth": "배출 용기와 호스를 접지·본딩한다."}
+{"id": "Q18", "question": "연료가스에 수소가 섞이면 어떤 위험이 있나요?", "expectedDocIds": ["MSDS-FG-001"], "expectedKeywords": ["역화"], "groundTruth": "불꽃이 잘 보이지 않고 연소 속도가 빨라 역화가 쉽게 일어난다."}
+{"id": "Q19", "question": "산소 농도가 몇 % 미만이면 즉시 대피해야 하나요?", "expectedDocIds": ["SOP-GAS-001"], "expectedKeywords": ["18.0"], "groundTruth": "18.0 % 미만이면 즉시 대피한다."}
+{"id": "Q20", "question": "개인용 H2S 감지기는 어디에 착용해야 하나요?", "expectedDocIds": ["INC-2025-007", "MSDS-H2S-001", "SOP-PUMP-001"], "expectedKeywords": ["호흡"], "groundTruth": "호흡 위치 가까이(가슴 부근, 30 cm 이내)에 착용한다."}

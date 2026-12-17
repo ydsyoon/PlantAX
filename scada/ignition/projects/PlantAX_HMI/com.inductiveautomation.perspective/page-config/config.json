@@ -1,0 +1,16 @@
+{
+  "pages": {
+    "/": {
+      "title": "CDU-1 공정 개요",
+      "viewPath": "Overview"
+    },
+    "/p101": {
+      "title": "P-101 상세",
+      "viewPath": "P101_Detail"
+    },
+    "/alarms": {
+      "title": "CDU-1 알람",
+      "viewPath": "Alarms"
+    }
+  }
+}

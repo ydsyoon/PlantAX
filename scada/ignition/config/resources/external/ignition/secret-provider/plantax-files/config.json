@@ -1,0 +1,14 @@
+{
+  "profile": {
+    "type": "file"
+  },
+  "settings": {
+    "files": {
+      "opcua-client-keystore": {
+        "description": "Password of the auto-generated OPC UA client keystore (Ignition default)",
+        "filePath": "/run/secrets/opcua-client-keystore-password",
+        "fileType": "CLEARTEXT"
+      }
+    }
+  }
+}

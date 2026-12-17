@@ -1,0 +1,171 @@
+{
+  "custom": {},
+  "params": {},
+  "props": {
+    "defaultSize": {
+      "width": 1280,
+      "height": 56
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "row",
+      "alignItems": "center",
+      "style": {
+        "backgroundColor": "#11151A",
+        "padding": "0 16px",
+        "borderBottom": "2px solid #3A7BD5"
+      }
+    },
+    "children": [
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "Title"
+        },
+        "props": {
+          "text": "PlantAX · ULSAN CDU-1 운전 HMI",
+          "style": {
+            "color": "#E6E9EE",
+            "fontSize": "20px",
+            "fontWeight": "bold"
+          }
+        },
+        "position": {
+          "basis": "420px",
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.input.button",
+        "meta": {
+          "name": "NavOverview"
+        },
+        "position": {
+          "basis": "120px",
+          "shrink": 0
+        },
+        "props": {
+          "text": "공정 개요",
+          "style": {
+            "margin": "0 4px",
+            "fontSize": "14px"
+          }
+        },
+        "events": {
+          "component": {
+            "onActionPerformed": {
+              "type": "nav",
+              "scope": "C",
+              "config": {
+                "page": "/"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.input.button",
+        "meta": {
+          "name": "NavP101"
+        },
+        "position": {
+          "basis": "120px",
+          "shrink": 0
+        },
+        "props": {
+          "text": "P-101 상세",
+          "style": {
+            "margin": "0 4px",
+            "fontSize": "14px"
+          }
+        },
+        "events": {
+          "component": {
+            "onActionPerformed": {
+              "type": "nav",
+              "scope": "C",
+              "config": {
+                "page": "/p101"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.input.button",
+        "meta": {
+          "name": "NavAlarms"
+        },
+        "position": {
+          "basis": "120px",
+          "shrink": 0
+        },
+        "props": {
+          "text": "알람",
+          "style": {
+            "margin": "0 4px",
+            "fontSize": "14px"
+          }
+        },
+        "events": {
+          "component": {
+            "onActionPerformed": {
+              "type": "nav",
+              "scope": "C",
+              "config": {
+                "page": "/alarms"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "Spacer"
+        },
+        "props": {
+          "text": "",
+          "style": {}
+        },
+        "position": {
+          "grow": 1,
+          "basis": "10px"
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "SimClock"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "color": "#9AA3AE",
+            "fontSize": "14px",
+            "textAlign": "right"
+          }
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "'SIM ' + numberFormat({[default]CDU-1/SIM_CLOCK_H}, '#,##0.00') + ' h  |  OPC ' + if(isGood({[default]CDU-1/SIM_CLOCK_H}), 'GOOD', 'BAD')"
+              }
+            }
+          }
+        },
+        "position": {
+          "basis": "260px",
+          "shrink": 0
+        }
+      }
+    ]
+  }
+}

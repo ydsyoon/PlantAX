@@ -1,0 +1,7 @@
+{
+  "title": "PlantAX CDU-1 운전원 HMI",
+  "description": "PlantAX L2 operator HMI (Perspective) for refinery CDU-1",
+  "enabled": true,
+  "inheritable": false,
+  "parent": ""
+}

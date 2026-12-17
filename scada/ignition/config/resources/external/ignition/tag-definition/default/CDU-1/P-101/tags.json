@@ -1,0 +1,111 @@
+[
+  {
+    "alarms": [
+      {
+        "deadband": 1.0,
+        "displayPath": "CDU-1/P-101",
+        "label": "P-101 베어링 온도 높음",
+        "mode": "AboveValue",
+        "name": "BRG_TEMP_HI",
+        "priority": "High",
+        "setpointA": 80.0
+      }
+    ],
+    "dataType": "Float8",
+    "documentation": "P-101.BRG_TEMP 베어링 온도",
+    "engHigh": 120.0,
+    "engLow": 0.0,
+    "engUnit": "°C",
+    "formatString": "#,##0.00",
+    "historyEnabled": true,
+    "historyProvider": "PlantHistorian",
+    "name": "BRG_TEMP",
+    "opcItemPath": "nsu\u003durn:plantax:sim;s\u003dP-101.BRG_TEMP",
+    "opcServer": "PlantSim",
+    "tagType": "AtomicTag",
+    "tooltip": "베어링 온도",
+    "valueSource": "opc"
+  },
+  {
+    "dataType": "Float8",
+    "documentation": "P-101.CURRENT 모터 전류",
+    "engHigh": 200.0,
+    "engLow": 0.0,
+    "engUnit": "A",
+    "formatString": "#,##0.00",
+    "historyEnabled": true,
+    "historyProvider": "PlantHistorian",
+    "name": "CURRENT",
+    "opcItemPath": "nsu\u003durn:plantax:sim;s\u003dP-101.CURRENT",
+    "opcServer": "PlantSim",
+    "tagType": "AtomicTag",
+    "tooltip": "모터 전류",
+    "valueSource": "opc"
+  },
+  {
+    "dataType": "Float8",
+    "documentation": "P-101.DISCH_PRESS 토출 압력",
+    "engHigh": 25.0,
+    "engLow": 0.0,
+    "engUnit": "kg/cm²g",
+    "formatString": "#,##0.00",
+    "name": "DISCH_PRESS",
+    "opcItemPath": "nsu\u003durn:plantax:sim;s\u003dP-101.DISCH_PRESS",
+    "opcServer": "PlantSim",
+    "tagType": "AtomicTag",
+    "tooltip": "토출 압력",
+    "valueSource": "opc"
+  },
+  {
+    "dataType": "Float8",
+    "documentation": "P-101.FLOW 원유 이송량(\u003dFEED_FLOW)",
+    "engHigh": 600.0,
+    "engLow": 0.0,
+    "engUnit": "t/h",
+    "formatString": "#,##0.00",
+    "historyEnabled": true,
+    "historyProvider": "PlantHistorian",
+    "name": "FLOW",
+    "opcItemPath": "nsu\u003durn:plantax:sim;s\u003dP-101.FLOW",
+    "opcServer": "PlantSim",
+    "tagType": "AtomicTag",
+    "tooltip": "원유 이송량(\u003dFEED_FLOW)",
+    "valueSource": "opc"
+  },
+  {
+    "alarms": [
+      {
+        "deadband": 0.2,
+        "displayPath": "CDU-1/P-101",
+        "label": "P-101 진동 높음(경고)",
+        "mode": "AboveValue",
+        "name": "VIB_HI",
+        "priority": "Medium",
+        "setpointA": 4.5
+      },
+      {
+        "deadband": 0.2,
+        "displayPath": "CDU-1/P-101",
+        "label": "P-101 진동 매우 높음(고장)",
+        "mode": "AboveValue",
+        "name": "VIB_HIHI",
+        "priority": "Critical",
+        "setpointA": 7.1
+      }
+    ],
+    "dataType": "Float8",
+    "documentation": "P-101.VIB 베어링 진동 RMS",
+    "engHigh": 10.0,
+    "engLow": 0.0,
+    "engUnit": "mm/s",
+    "formatString": "#,##0.00",
+    "historyEnabled": true,
+    "historyProvider": "PlantHistorian",
+    "name": "VIB",
+    "opcItemPath": "nsu\u003durn:plantax:sim;s\u003dP-101.VIB",
+    "opcServer": "PlantSim",
+    "tagType": "AtomicTag",
+    "tooltip": "베어링 진동 RMS",
+    "valueSource": "opc"
+  }
+]

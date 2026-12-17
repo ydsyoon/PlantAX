@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="plant-sim-opcua/PlantAX.PlantSimOpcUa.csproj" />
+    <Project Path="edge-collector/PlantAX.EdgeCollector.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PlantAX.PlantSimOpcUa.Tests/PlantAX.PlantSimOpcUa.Tests.csproj" />
+    <Project Path="tests/PlantAX.EdgeCollector.Tests/PlantAX.EdgeCollector.Tests.csproj" />
+  </Folder>
+  <Folder Name="/config/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+  </Folder>
+</Solution>

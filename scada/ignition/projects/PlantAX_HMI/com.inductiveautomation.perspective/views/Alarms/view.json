@@ -1,0 +1,88 @@
+{
+  "custom": {},
+  "params": {},
+  "props": {
+    "defaultSize": {
+      "width": 1360,
+      "height": 760
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "backgroundColor": "#1E2228"
+      }
+    },
+    "children": [
+      {
+        "type": "ia.display.view",
+        "meta": {
+          "name": "Header"
+        },
+        "position": {
+          "basis": "56px",
+          "shrink": 0
+        },
+        "props": {
+          "path": "Header",
+          "params": {}
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Body"
+        },
+        "position": {
+          "grow": 1,
+          "basis": "700px"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "backgroundColor": "#1E2228",
+            "padding": "12px"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "AlarmTitle"
+            },
+            "props": {
+              "text": "CDU-1 알람 현황 (P-101 진동·베어링온도, H-101 CO·O2, C-101 탑정압력)",
+              "style": {
+                "color": "#E6E9EE",
+                "fontSize": "16px",
+                "fontWeight": "bold"
+              }
+            },
+            "position": {
+              "basis": "32px",
+              "shrink": 0
+            }
+          },
+          {
+            "type": "ia.display.alarmstatustable",
+            "meta": {
+              "name": "AlarmTable"
+            },
+            "position": {
+              "grow": 1,
+              "basis": "600px"
+            },
+            "props": {
+              "refreshRate": 1000
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

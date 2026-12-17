@@ -1,0 +1,19 @@
+{
+  "scope": "A",
+  "description": "PlantAX plant-sim-opcua (C#) simulated CDU-1, anonymous, SecurityPolicy None (dev network only)",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json"
+  ],
+  "attributes": {
+    "lastModification": {
+      "actor": "api-token:plantax-iac:172.19.0.1",
+      "timestamp": "2026-12-17T08:22:33Z"
+    },
+    "uuid": "f8e677e5-6277-44b0-a22e-eac4cb336458",
+    "lastModificationSignature": "7b4b1856ad1b595b339f2c8b41369b3a8bd5a4d0ddce61506ea52e0ed1d21d2a",
+    "enabled": true
+  }
+}

@@ -1,0 +1,603 @@
+name: plantax
+
+x-restart: &restart
+  restart: unless-stopped
+
+x-java-env: &java-env
+  KAFKA_BOOTSTRAP: kafka:9092
+  SIM_URL: http://process-sim:8100
+  ORACLE_URL: jdbc:oracle:thin:@oracle:1521/FREEPDB1
+  ORACLE_PASSWORD: plantax
+  JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70 -XX:+UseSerialGC
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+  OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+
+x-py-env: &py-env
+  KAFKA_BOOTSTRAP: kafka:9092
+  SIM_URL: http://process-sim:8100
+  HISTORIAN_URL: http://historian-svc:8084
+  MLFLOW_TRACKING_URI: http://mlflow:5000
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+  OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+
+services:
+  process-sim:
+    <<: *restart
+    profiles: [core]
+    build:
+      context: ../..
+      dockerfile: sim/process-sim/Dockerfile
+    image: plantax/process-sim:dev
+    environment:
+      SIM_SEED: ${SIM_SEED:-42}
+      SIM_TIME_SCALE: ${SIM_TIME_SCALE:-60}
+    ports: ["8100:8100", "50051:50051", "5020:5020"]
+
+  plant-sim-opcua:
+    <<: *restart
+    profiles: [core]
+    build:
+      context: ../..
+      dockerfile: edge/plant-sim-opcua/Dockerfile
+    image: plantax/plant-sim-opcua:dev
+    environment:
+      SIM_GRPC: process-sim:50051
+      OPCUA_ADVERTISED_HOST: plant-sim-opcua
+    ports: ["4840:4840", "8111:8111"]
+    depends_on: [process-sim]
+
+  edge-collector:
+    <<: *restart
+    profiles: [core]
+    build:
+      context: ../..
+      dockerfile: edge/edge-collector/Dockerfile
+    image: plantax/edge-collector:dev
+    environment:
+      OPCUA_ENDPOINT: opc.tcp://plant-sim-opcua:4840/plantax
+      MQTT_HOST: hivemq
+      MQTT_PORT: "1883"
+    volumes: ["edge-buffer:/data"]
+    ports: ["8110:8110"]
+    depends_on: [plant-sim-opcua, hivemq]
+
+  hivemq:
+    <<: *restart
+    profiles: [core]
+    image: hivemq/hivemq4:4.58.0
+    environment:
+      JAVA_OPTS: -Xmx512m
+    ports: ["1883:1883", "8880:8080"]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/1883'"]
+      interval: 5s
+      retries: 30
+
+  hivemq-edge:
+    <<: *restart
+    profiles: [core]
+    image: hivemq/hivemq-edge:2026.18
+    volumes:
+      - ../../edge/hivemq-edge/config.xml:/opt/hivemq/conf/config.xml:ro
+    ports: ["1884:1883", "8890:8080"]
+    depends_on: [hivemq, process-sim]
+
+  kafka:
+    <<: *restart
+    profiles: [core]
+    image: confluentinc/cp-server:8.4.1
+    hostname: kafka
+    environment:
+      CLUSTER_ID: UGxhbnRBWEt1bHN0ZXIwMQ
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093,EXTERNAL://0.0.0.0:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_CONFLUENT_LICENSE_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_CONFLUENT_BALANCER_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_CONFLUENT_DURABILITY_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_CONFLUENT_TIER_METADATA_REPLICATION_FACTOR: 1
+      KAFKA_CONFLUENT_CLUSTER_LINK_METADATA_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_CONFLUENT_SECURITY_EVENT_LOGGER_EXPORTER_KAFKA_TOPIC_REPLICAS: 1
+      KAFKA_CONFLUENT_REPORTERS_TELEMETRY_AUTO_ENABLE: "false"
+      KAFKA_CONFLUENT_TELEMETRY_ENABLED: "false"
+      KAFKA_LOG_RETENTION_HOURS: 168
+      KAFKA_HEAP_OPTS: -Xms512m -Xmx1g
+    volumes: ["kafka-data:/var/lib/kafka/data"]
+    ports: ["29092:29092"]
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-broker-api-versions --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 10s
+      retries: 30
+
+  kafka-init:
+    profiles: [core]
+    image: confluentinc/cp-server:8.4.1
+    entrypoint: ["bash", "/init/topics.sh"]
+    volumes: ["./kafka:/init:ro"]
+    depends_on:
+      kafka: { condition: service_healthy }
+
+  schema-registry:
+    <<: *restart
+    profiles: [core]
+    image: confluentinc/cp-schema-registry:8.4.1
+    environment:
+      SCHEMA_REGISTRY_HOST_NAME: schema-registry
+      SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8081
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: kafka:9092
+      SCHEMA_REGISTRY_SCHEMA_COMPATIBILITY_LEVEL: backward
+    ports: ["8881:8081"]
+    depends_on:
+      kafka: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8081 && printf \"GET /subjects HTTP/1.0\\r\\n\\r\\n\" >&3 && head -n1 <&3 | grep -q 200'"]
+      interval: 10s
+      retries: 30
+
+  schema-init:
+    profiles: [core]
+    image: python:3.14-slim
+    command: ["python", "/init/register.py"]
+    environment:
+      SCHEMA_REGISTRY_URL: http://schema-registry:8081
+      SCHEMA_DIR: /schemas
+    volumes:
+      - ./schema-init:/init:ro
+      - ../../contracts/schemas:/schemas:ro
+    depends_on:
+      schema-registry: { condition: service_healthy }
+
+  connect:
+    <<: *restart
+    profiles: [core]
+    build: ./connect
+    image: plantax/connect:dev
+    hostname: connect
+    environment:
+      CONNECT_BOOTSTRAP_SERVERS: kafka:9092
+      CONNECT_REST_ADVERTISED_HOST_NAME: connect
+      CONNECT_REST_PORT: 8083
+      CONNECT_GROUP_ID: plantax-connect
+      CONNECT_CONFIG_STORAGE_TOPIC: _plantax-connect-configs
+      CONNECT_OFFSET_STORAGE_TOPIC: _plantax-connect-offsets
+      CONNECT_STATUS_STORAGE_TOPIC: _plantax-connect-status
+      CONNECT_CONFIG_STORAGE_REPLICATION_FACTOR: 1
+      CONNECT_OFFSET_STORAGE_REPLICATION_FACTOR: 1
+      CONNECT_STATUS_STORAGE_REPLICATION_FACTOR: 1
+      CONNECT_KEY_CONVERTER: org.apache.kafka.connect.storage.StringConverter
+      CONNECT_VALUE_CONVERTER: org.apache.kafka.connect.converters.ByteArrayConverter
+      CONNECT_PLUGIN_PATH: /usr/share/java,/usr/share/confluent-hub-components
+      CONNECT_CONFLUENT_TOPIC_BOOTSTRAP_SERVERS: kafka:9092
+      CONNECT_CONFLUENT_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx768m
+    ports: ["8883:8083"]
+    depends_on:
+      kafka-init: { condition: service_completed_successfully }
+      hivemq: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8083 && printf \"GET /connectors?expand=status HTTP/1.0\\r\\n\\r\\n\" >&3 && cat <&3 > /tmp/connect-status && head -n1 /tmp/connect-status | grep -q 200 && ! grep -qE \"UNASSIGNED|FAILED\" /tmp/connect-status'"]
+      interval: 10s
+      retries: 60
+
+  connect-init:
+    profiles: [core]
+    image: curlimages/curl:8.24.0
+    entrypoint: ["sh", "/init/register-connectors.sh"]
+    volumes: ["./connect:/init:ro"]
+    depends_on:
+      connect: { condition: service_healthy }
+
+  oracle:
+    <<: *restart
+    profiles: [core]
+    image: gvenzl/oracle-free:23.26.4-slim-faststart
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_SYS_PASSWORD:-PlantaxSys1}
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+      - ./oracle:/container-entrypoint-initdb.d:ro
+    ports: ["1521:1521"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      start_period: 60s
+      retries: 60
+
+  timescale:
+    <<: *restart
+    profiles: [core]
+    image: timescale/timescaledb:2.32.3-pg18
+    environment:
+      POSTGRES_DB: historian
+      POSTGRES_USER: plantax
+      POSTGRES_PASSWORD: plantax
+    volumes:
+      - timescale-data:/var/lib/postgresql
+      - ./timescale:/docker-entrypoint-initdb.d:ro
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U plantax -d historian"]
+      interval: 5s
+      retries: 30
+
+  keycloak:
+    <<: *restart
+    profiles: [core]
+    image: keycloak/keycloak:26.8.3
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+    volumes: ["./keycloak:/opt/keycloak/data/import:ro"]
+    ports: ["8180:8080"]
+
+  api-gateway:
+    <<: *restart
+    profiles: [core]
+    build:
+      context: ../../services
+      dockerfile: api-gateway/Dockerfile
+    image: plantax/api-gateway:dev
+    environment:
+      PLANTAX_AUTH: ${PLANTAX_AUTH:-keycloak}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      KEYCLOAK_ISSUER: http://localhost:8180/realms/plantax
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/plantax/protocol/openid-connect/certs
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70 -XX:+UseSerialGC
+    ports: ["8080:8080"]
+
+  historian-svc:
+    <<: *restart
+    profiles: [core]
+    build:
+      context: ../../services
+      dockerfile: historian-svc/Dockerfile
+    image: plantax/historian-svc:dev
+    environment:
+      <<: *java-env
+      TSDB_URL: jdbc:postgresql://timescale:5432/historian
+      TSDB_USER: plantax
+      TSDB_PASSWORD: plantax
+    ports: ["8084:8084"]
+    depends_on:
+      timescale: { condition: service_healthy }
+      kafka-init: { condition: service_completed_successfully }
+
+  production-svc:
+    <<: *restart
+    profiles: [core]
+    build:
+      context: ../../services
+      dockerfile: production-svc/Dockerfile
+    image: plantax/production-svc:dev
+    environment:
+      <<: *java-env
+      ORACLE_USER: PRODUCTION
+    ports: ["8081:8081"]
+    depends_on:
+      oracle: { condition: service_healthy }
+      kafka-init: { condition: service_completed_successfully }
+
+  asset-svc:
+    <<: *restart
+    profiles: [core]
+    build:
+      context: ../../services
+      dockerfile: asset-svc/Dockerfile
+    image: plantax/asset-svc:dev
+    environment:
+      <<: *java-env
+      ORACLE_USER: ASSET
+    ports: ["8082:8082"]
+    depends_on:
+      oracle: { condition: service_healthy }
+      kafka-init: { condition: service_completed_successfully }
+
+  she-svc:
+    <<: *restart
+    profiles: [core]
+    build:
+      context: ../../services
+      dockerfile: she-svc/Dockerfile
+    image: plantax/she-svc:dev
+    environment:
+      <<: *java-env
+      ORACLE_USER: SHE
+      RAG_URL: http://ai-rag:8204
+      PLANTAX_CAMUNDA_ENABLED: ${PLANTAX_CAMUNDA_ENABLED:-false}
+      CAMUNDA_GRPC: http://camunda:26500
+      CAMUNDA_REST: http://camunda:8080
+    ports: ["8083:8083"]
+    depends_on:
+      oracle: { condition: service_healthy }
+      kafka-init: { condition: service_completed_successfully }
+
+  batch-svc:
+    <<: *restart
+    profiles: [core]
+    build:
+      context: ../../services
+      dockerfile: batch-svc/Dockerfile
+    image: plantax/batch-svc:dev
+    environment:
+      <<: *java-env
+      ORACLE_USER: BATCH
+      HISTORIAN_URL: http://historian-svc:8084
+      PRODUCTION_URL: http://production-svc:8081
+      ASSET_URL: http://asset-svc:8082
+      SHE_URL: http://she-svc:8083
+    ports: ["8085:8085"]
+    depends_on:
+      oracle: { condition: service_healthy }
+
+  console-web:
+    <<: *restart
+    profiles: [core]
+    build: ../../web/console-web
+    image: plantax/console-web:dev
+    environment: &web-env
+      API_BASE_URL: http://localhost:8080
+      WS_URL: ws://localhost:8080/ws
+      AUTH_ENABLED: ${WEB_AUTH_ENABLED:-true}
+      OIDC_AUTHORITY: http://localhost:8180/realms/plantax
+      OIDC_CLIENT_ID: plantax-web
+      GRAFANA_URL: http://localhost:3300
+      CAMUNDA_URL: http://localhost:8090
+      IGNITION_URL: http://localhost:8088
+      TWIN_URL: http://localhost:3001
+      MOBILE_URL: http://localhost:3002
+    ports: ["3000:80"]
+
+  twin-web:
+    <<: *restart
+    profiles: [core]
+    build: ../../web/twin-web
+    image: plantax/twin-web:dev
+    environment: *web-env
+    ports: ["3001:80"]
+
+  she-mobile:
+    <<: *restart
+    profiles: [core]
+    build: ../../web/she-mobile
+    image: plantax/she-mobile:dev
+    environment: *web-env
+    ports: ["3002:80"]
+
+  ai-anomaly:
+    <<: *restart
+    profiles: [ai]
+    build:
+      context: ../../ai
+      dockerfile: anomaly/Dockerfile
+    image: plantax/ai-anomaly:dev
+    environment: *py-env
+    ports: ["8201:8201"]
+
+  ai-softsensor:
+    <<: *restart
+    profiles: [ai]
+    build:
+      context: ../../ai
+      dockerfile: softsensor/Dockerfile
+    image: plantax/ai-softsensor:dev
+    environment: *py-env
+    ports: ["8202:8202"]
+
+  ai-energy:
+    <<: *restart
+    profiles: [ai]
+    build:
+      context: ../../ai
+      dockerfile: energy/Dockerfile
+    image: plantax/ai-energy:dev
+    environment: *py-env
+    ports: ["8203:8203"]
+
+  ai-rag:
+    <<: *restart
+    profiles: [ai]
+    build:
+      context: ../../ai
+      dockerfile: rag/Dockerfile
+    image: plantax/ai-rag:dev
+    environment:
+      ORACLE_DSN: oracle:1521/FREEPDB1
+      ORACLE_USER: RAG
+      ORACLE_PASSWORD: plantax
+      VECTOR_STORE: oracle
+      OLLAMA_BASE_URL: http://ollama:11434
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      LLM_MODEL: ${LLM_MODEL:-qwen3:1.7b}
+      EMBED_MODEL: nomic-embed-text
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      GITHUB_MODELS_MODEL: ${GITHUB_MODELS_MODEL:-openai/gpt-4.1-mini}
+    ports: ["8204:8204"]
+    depends_on:
+      oracle: { condition: service_healthy, required: false }
+
+  ai-vision:
+    <<: *restart
+    profiles: [ai]
+    build:
+      context: ../../ai
+      dockerfile: vision/Dockerfile
+    image: plantax/ai-vision:dev
+    environment:
+      MQTT_HOST: hivemq
+      MQTT_PORT: "1883"
+    ports: ["8205:8205"]
+
+  ollama:
+    <<: *restart
+    profiles: [ai]
+    image: ollama/ollama:0.40.23
+    volumes: ["ollama-data:/root/.ollama"]
+    ports: ["11434:11434"]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  ollama-init:
+    profiles: [ai]
+    image: ollama/ollama:0.40.23
+    entrypoint: ["sh", "-c", "ollama pull ${LLM_MODEL:-qwen3:1.7b} && ollama pull nomic-embed-text"]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    depends_on:
+      ollama:
+        condition: service_healthy
+
+  mlflow:
+    <<: *restart
+    profiles: [ai]
+    image: ghcr.io/mlflow/mlflow:v3.18.1
+    command:
+      - mlflow
+      - server
+      - --host=0.0.0.0
+      - --port=5000
+      - --backend-store-uri=sqlite:////mlflow/mlflow.db
+      - --artifacts-destination=/mlflow/artifacts
+      - --serve-artifacts
+      - --allowed-hosts=*
+    volumes: ["mlflow-data:/mlflow"]
+    ports: ["5000:5000"]
+
+  airflow:
+    <<: *restart
+    profiles: [ai]
+    build:
+      context: ../../ai
+      dockerfile: pipelines/Dockerfile
+    image: plantax/airflow:dev
+    environment:
+      <<: *py-env
+      PLANTAX_ANOMALY_URL: http://ai-anomaly:8201
+      PLANTAX_SOFTSENSOR_URL: http://ai-softsensor:8202
+      PLANTAX_ENERGY_URL: http://ai-energy:8203
+    ports: ["8280:8080"]
+
+  camunda-data-init:
+    profiles: [workflow]
+    image: camunda/camunda:8.10.13
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c", "chown -R 1001:1001 /usr/local/camunda/camunda-data && chmod 775 /usr/local/camunda/camunda-data"]
+    volumes: ["camunda-data:/usr/local/camunda/camunda-data"]
+
+  camunda:
+    <<: *restart
+    profiles: [workflow]
+    image: camunda/camunda:8.10.13
+    mem_limit: 1536m
+    volumes:
+      - camunda:/usr/local/camunda/data
+      - camunda-data:/usr/local/camunda/camunda-data
+      - ./camunda/application.yaml:/usr/local/camunda/config/application.yaml:ro
+    ports: ["8090:8080", "26500:26500", "9600:9600"]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9600 && echo -e \"GET /actuator/health/status HTTP/1.1\\r\\nHost: localhost\\r\\n\\r\\n\" >&3 && head -n 1 <&3 | grep -q 200'"]
+      interval: 5s
+      retries: 60
+      start_period: 30s
+    depends_on:
+      camunda-data-init: { condition: service_completed_successfully }
+
+  ignition:
+    <<: *restart
+    profiles: [scada]
+    image: inductiveautomation/ignition:8.3.11
+    command: ["-n", "plantax-scada", "-m", "1024"]
+    environment:
+      ACCEPT_IGNITION_EULA: "Y"
+      GATEWAY_ADMIN_USERNAME: admin
+      GATEWAY_ADMIN_PASSWORD: ${IGNITION_ADMIN_PASSWORD:-plantax}
+      IGNITION_EDITION: standard
+      TZ: Asia/Seoul
+    volumes:
+      - ignition-data:/usr/local/bin/ignition/data
+      - ../../scada/ignition/config/resources/external:/usr/local/bin/ignition/data/config/resources/external
+      - ../../scada/ignition/projects:/usr/local/bin/ignition/data/projects
+      - ../../scada/ignition/secrets/opcua-client-keystore-password.txt:/run/secrets/opcua-client-keystore-password:ro
+    ports: ["8088:8088"]
+
+  node-red:
+    <<: *restart
+    profiles: [scada]
+    image: nodered/node-red:4.1.19-22
+    volumes: ["../../scada/node-red:/data"]
+    ports: ["1880:1880"]
+
+  otel-collector:
+    <<: *restart
+    profiles: [ops]
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes: ["./observability/otel-collector.yaml:/etc/otelcol/config.yaml:ro"]
+    ports: ["4317:4317", "4318:4318"]
+
+  prometheus:
+    <<: *restart
+    profiles: [ops]
+    image: prom/prometheus:v3.17.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --web.enable-remote-write-receiver
+      - --enable-feature=exemplar-storage
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports: ["9090:9090"]
+
+  loki:
+    <<: *restart
+    profiles: [ops]
+    image: grafana/loki:3.7.11
+    command: ["-config.file=/etc/loki/config.yaml"]
+    volumes: ["./observability/loki.yaml:/etc/loki/config.yaml:ro"]
+    ports: ["3100:3100"]
+
+  tempo:
+    <<: *restart
+    profiles: [ops]
+    image: grafana/tempo:2.9.5
+    command: ["-config.file=/etc/tempo/config.yaml"]
+    volumes: ["./observability/tempo.yaml:/etc/tempo/config.yaml:ro"]
+    ports: ["3200:3200"]
+
+  grafana:
+    <<: *restart
+    profiles: [ops]
+    image: grafana/grafana-oss:13.0.2
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes: ["./observability/grafana/provisioning:/etc/grafana/provisioning:ro", "./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro"]
+    ports: ["3300:3000"]
+
+volumes:
+  edge-buffer:
+  kafka-data:
+  oracle-data:
+  timescale-data:
+  ollama-data:
+  mlflow-data:
+  camunda:
+  camunda-data:
+  ignition-data:

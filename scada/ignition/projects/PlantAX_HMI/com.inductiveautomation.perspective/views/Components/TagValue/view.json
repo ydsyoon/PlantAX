@@ -1,0 +1,198 @@
+{
+  "custom": {
+    "value": null,
+    "unit": ""
+  },
+  "params": {
+    "tagPath": "",
+    "label": "",
+    "hi": 1000000000000.0,
+    "hihi": 1000000000000.0,
+    "lo": -1000000000000.0,
+    "format": "#,##0.00"
+  },
+  "propConfig": {
+    "custom.value": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "{0}",
+          "references": {
+            "0": "{view.params.tagPath}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.unit": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "{0}.EngUnit",
+          "references": {
+            "0": "{view.params.tagPath}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.state": {
+      "binding": {
+        "type": "expr",
+        "config": {
+          "expression": "if(!isGood({view.custom.value}), 'bad', if({view.custom.value} >= {view.params.hihi}, 'crit', if({view.custom.value} >= {view.params.hi} || {view.custom.value} <= {view.params.lo}, 'warn', 'ok')))"
+        }
+      }
+    },
+    "params.tagPath": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.label": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.hi": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.hihi": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.lo": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.format": {
+      "paramDirection": "input",
+      "persistent": true
+    }
+  },
+  "props": {
+    "defaultSize": {
+      "width": 260,
+      "height": 30
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "row",
+      "alignItems": "center",
+      "style": {
+        "padding": "0 8px",
+        "borderRadius": "4px",
+        "marginBottom": "3px"
+      }
+    },
+    "propConfig": {
+      "props.style.backgroundColor": {
+        "binding": {
+          "type": "expr",
+          "config": {
+            "expression": "case({view.custom.state}, 'crit', '#C62828', 'warn', '#F9A825', 'bad', '#5F6368', '#2A2F37')"
+          }
+        }
+      },
+      "props.style.color": {
+        "binding": {
+          "type": "expr",
+          "config": {
+            "expression": "if({view.custom.state} = 'warn', '#111111', '#E6E9EE')"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "Name"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "fontSize": "13px"
+          }
+        },
+        "position": {
+          "basis": "120px",
+          "shrink": 0
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "property",
+              "config": {
+                "path": "view.params.label"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "Value"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "fontSize": "16px",
+            "fontWeight": "bold",
+            "textAlign": "right",
+            "fontFamily": "Consolas, monospace"
+          }
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if(isGood({view.custom.value}), numberFormat({view.custom.value}, {view.params.format}), '?')"
+              }
+            }
+          }
+        },
+        "position": {
+          "grow": 1,
+          "basis": "80px"
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "Unit"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "fontSize": "12px",
+            "paddingLeft": "6px",
+            "opacity": 0.85
+          }
+        },
+        "position": {
+          "basis": "60px",
+          "shrink": 0
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "property",
+              "config": {
+                "path": "view.custom.unit"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

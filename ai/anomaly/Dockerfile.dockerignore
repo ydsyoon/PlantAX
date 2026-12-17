@@ -1,0 +1,7 @@
+**
+!common/pyproject.toml
+!common/plantax_ai_common/**
+!anomaly/pyproject.toml
+!anomaly/plantax_anomaly/**
+**/__pycache__
+**/*.pyc

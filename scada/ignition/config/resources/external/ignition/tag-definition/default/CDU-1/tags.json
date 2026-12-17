@@ -1,0 +1,13 @@
+[
+  {
+    "dataType": "Float8",
+    "documentation": "시뮬레이션 경과 시간",
+    "engUnit": "h",
+    "formatString": "#,##0.00",
+    "name": "SIM_CLOCK_H",
+    "opcItemPath": "nsu\u003durn:plantax:sim;s\u003dCDU-1.SIM_CLOCK_H",
+    "opcServer": "PlantSim",
+    "tagType": "AtomicTag",
+    "valueSource": "opc"
+  }
+]

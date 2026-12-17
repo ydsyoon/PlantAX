@@ -1,0 +1,19 @@
+{
+  "scope": "A",
+  "description": "Ignition 8.3 Core Historian (L2 operator trends)",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json"
+  ],
+  "attributes": {
+    "lastModification": {
+      "actor": "api-token:plantax-iac:172.19.0.1",
+      "timestamp": "2026-12-17T08:20:34Z"
+    },
+    "uuid": "9a5a9591-335e-46ba-9645-b0bbfa041048",
+    "lastModificationSignature": "ede36f90bc3728863df3e46f0330ccfd9e2fa8e0bc7e803216845d1e87c54f07",
+    "enabled": true
+  }
+}

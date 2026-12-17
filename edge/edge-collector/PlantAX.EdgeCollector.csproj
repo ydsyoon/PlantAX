@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>PlantAX.EdgeCollector</RootNamespace>
+    <AssemblyName>PlantAX.EdgeCollector</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Client" />
+    <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Configuration" />
+    <PackageReference Include="MQTTnet" />
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="prometheus-net.AspNetCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="PlantAX.EdgeCollector.Tests" />
+  </ItemGroup>
+</Project>

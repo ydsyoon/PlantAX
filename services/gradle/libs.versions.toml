@@ -1,0 +1,19 @@
+[versions]
+spring-boot = "4.2.0"
+spring-dependency-management = "1.1.7"
+spring-cloud = "2026.0.0"
+camunda = "8.10.13"
+ojdbc = "23.26.4.0.0"
+springdoc = "3.3.0"
+testcontainers = "2.0.5"
+
+[libraries]
+spring-cloud-bom = { module = "org.springframework.cloud:spring-cloud-dependencies", version.ref = "spring-cloud" }
+testcontainers-bom = { module = "org.testcontainers:testcontainers-bom", version.ref = "testcontainers" }
+camunda-starter = { module = "io.camunda:camunda-spring-boot-starter", version.ref = "camunda" }
+ojdbc = { module = "com.oracle.database.jdbc:ojdbc17", version.ref = "ojdbc" }
+springdoc-webmvc = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc" }
+
+[plugins]
+spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
+spring-dependency-management = { id = "io.spring.dependency-management", version.ref = "spring-dependency-management" }

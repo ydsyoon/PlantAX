@@ -1,0 +1,118 @@
+[
+  {
+    "alarms": [
+      {
+        "deadband": 5.0,
+        "displayPath": "CDU-1/H-101",
+        "label": "H-101 배가스 CO 높음",
+        "mode": "AboveValue",
+        "name": "CO_HI",
+        "priority": "High",
+        "setpointA": 100.0
+      }
+    ],
+    "dataType": "Float8",
+    "documentation": "H-101.CO 배가스 CO",
+    "engHigh": 500.0,
+    "engLow": 0.0,
+    "engUnit": "ppm",
+    "formatString": "#,##0.00",
+    "historyEnabled": true,
+    "historyProvider": "PlantHistorian",
+    "name": "CO",
+    "opcItemPath": "nsu\u003durn:plantax:sim;s\u003dH-101.CO",
+    "opcServer": "PlantSim",
+    "tagType": "AtomicTag",
+    "tooltip": "배가스 CO",
+    "valueSource": "opc"
+  },
+  {
+    "dataType": "Float8",
+    "documentation": "H-101.EFFICIENCY 열효율",
+    "engHigh": 100.0,
+    "engLow": 70.0,
+    "engUnit": "%",
+    "formatString": "#,##0.00",
+    "historyEnabled": true,
+    "historyProvider": "PlantHistorian",
+    "name": "EFFICIENCY",
+    "opcItemPath": "nsu\u003durn:plantax:sim;s\u003dH-101.EFFICIENCY",
+    "opcServer": "PlantSim",
+    "tagType": "AtomicTag",
+    "tooltip": "열효율",
+    "valueSource": "opc"
+  },
+  {
+    "dataType": "Float8",
+    "documentation": "H-101.FLUE_TEMP 배가스 온도",
+    "engHigh": 300.0,
+    "engLow": 100.0,
+    "engUnit": "°C",
+    "formatString": "#,##0.00",
+    "name": "FLUE_TEMP",
+    "opcItemPath": "nsu\u003durn:plantax:sim;s\u003dH-101.FLUE_TEMP",
+    "opcServer": "PlantSim",
+    "tagType": "AtomicTag",
+    "tooltip": "배가스 온도",
+    "valueSource": "opc"
+  },
+  {
+    "dataType": "Float8",
+    "documentation": "H-101.FUEL_FLOW 연료 사용량",
+    "engHigh": 15.0,
+    "engLow": 0.0,
+    "engUnit": "t/h",
+    "formatString": "#,##0.00",
+    "historyEnabled": true,
+    "historyProvider": "PlantHistorian",
+    "name": "FUEL_FLOW",
+    "opcItemPath": "nsu\u003durn:plantax:sim;s\u003dH-101.FUEL_FLOW",
+    "opcServer": "PlantSim",
+    "tagType": "AtomicTag",
+    "tooltip": "연료 사용량",
+    "valueSource": "opc"
+  },
+  {
+    "alarms": [
+      {
+        "deadband": 0.1,
+        "displayPath": "CDU-1/H-101",
+        "label": "H-101 배가스 O2 낮음",
+        "mode": "BelowValue",
+        "name": "O2_LO",
+        "priority": "High",
+        "setpointA": 1.5
+      }
+    ],
+    "dataType": "Float8",
+    "documentation": "H-101.O2 배가스 O2",
+    "engHigh": 10.0,
+    "engLow": 0.0,
+    "engUnit": "%",
+    "formatString": "#,##0.00",
+    "historyEnabled": true,
+    "historyProvider": "PlantHistorian",
+    "name": "O2",
+    "opcItemPath": "nsu\u003durn:plantax:sim;s\u003dH-101.O2",
+    "opcServer": "PlantSim",
+    "tagType": "AtomicTag",
+    "tooltip": "배가스 O2",
+    "valueSource": "opc"
+  },
+  {
+    "dataType": "Float8",
+    "documentation": "H-101.OUTLET_TEMP 가열로 출구 온도",
+    "engHigh": 400.0,
+    "engLow": 300.0,
+    "engUnit": "°C",
+    "formatString": "#,##0.00",
+    "historyEnabled": true,
+    "historyProvider": "PlantHistorian",
+    "name": "OUTLET_TEMP",
+    "opcItemPath": "nsu\u003durn:plantax:sim;s\u003dH-101.OUTLET_TEMP",
+    "opcServer": "PlantSim",
+    "tagType": "AtomicTag",
+    "tooltip": "가열로 출구 온도",
+    "valueSource": "opc"
+  }
+]

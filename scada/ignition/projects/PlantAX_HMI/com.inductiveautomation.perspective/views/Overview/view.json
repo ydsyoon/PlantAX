@@ -1,0 +1,1169 @@
+{
+  "custom": {},
+  "params": {},
+  "props": {
+    "defaultSize": {
+      "width": 1360,
+      "height": 760
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "backgroundColor": "#1E2228"
+      }
+    },
+    "children": [
+      {
+        "type": "ia.display.view",
+        "meta": {
+          "name": "Header"
+        },
+        "position": {
+          "basis": "56px",
+          "shrink": 0
+        },
+        "props": {
+          "path": "Header",
+          "params": {}
+        }
+      },
+      {
+        "type": "ia.container.coord",
+        "meta": {
+          "name": "Body"
+        },
+        "position": {
+          "grow": 1,
+          "basis": "700px"
+        },
+        "props": {
+          "style": {
+            "backgroundColor": "#1E2228"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Caption"
+            },
+            "props": {
+              "text": "원유 → P-101 원유 이송 펌프 → H-101 상압 가열로 → C-101 상압 증류탑",
+              "style": {
+                "color": "#9AA3AE",
+                "fontSize": "14px"
+              }
+            },
+            "position": {
+              "x": 24,
+              "y": 10,
+              "width": 900,
+              "height": 24
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "FeedIn"
+            },
+            "props": {
+              "text": "원유 Feed",
+              "style": {
+                "color": "#9AA3AE",
+                "fontSize": "13px"
+              }
+            },
+            "position": {
+              "x": 20,
+              "y": 238,
+              "width": 90,
+              "height": 20
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "PipeFeed"
+            },
+            "position": {
+              "x": 20,
+              "y": 262,
+              "width": 110,
+              "height": 8
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "backgroundColor": "#6D7A8A",
+                "borderRadius": "3px"
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "ArrowFeed"
+            },
+            "props": {
+              "text": "▶",
+              "style": {
+                "color": "#6D7A8A",
+                "fontSize": "22px"
+              }
+            },
+            "position": {
+              "x": 118,
+              "y": 252,
+              "width": 24,
+              "height": 28
+            }
+          },
+          {
+            "type": "ia.symbol.pump",
+            "meta": {
+              "name": "P101Symbol"
+            },
+            "position": {
+              "x": 140,
+              "y": 200,
+              "width": 140,
+              "height": 130
+            },
+            "props": {
+              "appearance": "mimic",
+              "orientation": "right",
+              "state": "running",
+              "label": {
+                "text": "P-101",
+                "location": "bottom",
+                "style": {
+                  "color": "#E6E9EE",
+                  "fontWeight": "bold"
+                }
+              },
+              "value": {
+                "text": "",
+                "location": "hidden"
+              }
+            },
+            "propConfig": {
+              "props.state": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if(!isGood({[default]CDU-1/P-101/VIB}), 'default', if({[default]CDU-1/P-101/FLOW} < 10, 'stopped', if({[default]CDU-1/P-101/VIB} >= 7.1, 'faulted', 'running')))"
+                  }
+                }
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "type": "nav",
+                  "scope": "C",
+                  "config": {
+                    "page": "/p101"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "PipeP2H"
+            },
+            "position": {
+              "x": 280,
+              "y": 262,
+              "width": 150,
+              "height": 8
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "backgroundColor": "#6D7A8A",
+                "borderRadius": "3px"
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "ArrowP2H"
+            },
+            "props": {
+              "text": "▶",
+              "style": {
+                "color": "#6D7A8A",
+                "fontSize": "22px"
+              }
+            },
+            "position": {
+              "x": 418,
+              "y": 252,
+              "width": 24,
+              "height": 28
+            }
+          },
+          {
+            "type": "ia.container.coord",
+            "meta": {
+              "name": "H101Symbol"
+            },
+            "position": {
+              "x": 445,
+              "y": 170,
+              "width": 150,
+              "height": 190
+            },
+            "props": {
+              "style": {
+                "backgroundColor": "#3A2A22",
+                "borderRadius": "8px",
+                "overflow": "hidden"
+              }
+            },
+            "propConfig": {
+              "props.style.border": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if({[default]CDU-1/H-101/CO} >= 100 || {[default]CDU-1/H-101/O2} <= 1.5, '3px solid #C62828', '3px solid #E07B39')"
+                  }
+                }
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "H101Name"
+                },
+                "props": {
+                  "text": "H-101",
+                  "style": {
+                    "color": "#E6E9EE",
+                    "fontWeight": "bold",
+                    "fontSize": "18px",
+                    "textAlign": "center"
+                  }
+                },
+                "position": {
+                  "x": 0,
+                  "y": 10,
+                  "width": 150,
+                  "height": 26
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "H101Desc"
+                },
+                "props": {
+                  "text": "상압 가열로",
+                  "style": {
+                    "color": "#9AA3AE",
+                    "fontSize": "12px",
+                    "textAlign": "center"
+                  }
+                },
+                "position": {
+                  "x": 0,
+                  "y": 36,
+                  "width": 150,
+                  "height": 20
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Flame"
+                },
+                "props": {
+                  "text": "🔥",
+                  "style": {
+                    "fontSize": "40px",
+                    "textAlign": "center"
+                  }
+                },
+                "position": {
+                  "x": 0,
+                  "y": 66,
+                  "width": 150,
+                  "height": 70
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "H101Out"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "color": "#E6E9EE",
+                    "fontSize": "14px",
+                    "textAlign": "center"
+                  }
+                },
+                "position": {
+                  "x": 0,
+                  "y": 150,
+                  "width": 150,
+                  "height": 24
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "numberFormat({[default]CDU-1/H-101/OUTLET_TEMP}, '0.0') + ' °C'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "PipeH2C"
+            },
+            "position": {
+              "x": 595,
+              "y": 262,
+              "width": 150,
+              "height": 8
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "backgroundColor": "#6D7A8A",
+                "borderRadius": "3px"
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "ArrowH2C"
+            },
+            "props": {
+              "text": "▶",
+              "style": {
+                "color": "#6D7A8A",
+                "fontSize": "22px"
+              }
+            },
+            "position": {
+              "x": 733,
+              "y": 252,
+              "width": 24,
+              "height": 28
+            }
+          },
+          {
+            "type": "ia.symbol.vessel",
+            "meta": {
+              "name": "C101Symbol"
+            },
+            "position": {
+              "x": 760,
+              "y": 60,
+              "width": 130,
+              "height": 420
+            },
+            "props": {
+              "appearance": "mimic",
+              "orientation": "top",
+              "state": "running",
+              "displayFillLevel": false,
+              "displayAgitator": false,
+              "label": {
+                "text": "C-101",
+                "location": "bottom",
+                "style": {
+                  "color": "#E6E9EE",
+                  "fontWeight": "bold"
+                }
+              },
+              "value": {
+                "location": "hidden"
+              }
+            },
+            "propConfig": {
+              "props.state": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if({[default]CDU-1/C-101/TOP_PRESS} >= 1.4, 'faulted', 'running')"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "OvhdLbl"
+            },
+            "props": {
+              "text": "탑정 → LPG·나프타",
+              "style": {
+                "color": "#9AA3AE",
+                "fontSize": "12px"
+              }
+            },
+            "position": {
+              "x": 900,
+              "y": 70,
+              "width": 150,
+              "height": 20
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "PipeOvhd"
+            },
+            "position": {
+              "x": 890,
+              "y": 92,
+              "width": 100,
+              "height": 6
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "backgroundColor": "#6D7A8A",
+                "borderRadius": "3px"
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "SideLbl"
+            },
+            "props": {
+              "text": "측류 → 등유·경유",
+              "style": {
+                "color": "#9AA3AE",
+                "fontSize": "12px"
+              }
+            },
+            "position": {
+              "x": 900,
+              "y": 240,
+              "width": 150,
+              "height": 20
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "PipeSide"
+            },
+            "position": {
+              "x": 890,
+              "y": 262,
+              "width": 100,
+              "height": 6
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "backgroundColor": "#6D7A8A",
+                "borderRadius": "3px"
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "BtmLbl"
+            },
+            "props": {
+              "text": "탑저 → 잔사유",
+              "style": {
+                "color": "#9AA3AE",
+                "fontSize": "12px"
+              }
+            },
+            "position": {
+              "x": 900,
+              "y": 430,
+              "width": 150,
+              "height": 20
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "PipeBtm"
+            },
+            "position": {
+              "x": 890,
+              "y": 452,
+              "width": 100,
+              "height": 6
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "backgroundColor": "#6D7A8A",
+                "borderRadius": "3px"
+              }
+            }
+          },
+          {
+            "type": "ia.container.coord",
+            "meta": {
+              "name": "P101Card"
+            },
+            "position": {
+              "x": 20,
+              "y": 380,
+              "width": 340,
+              "height": 211
+            },
+            "props": {
+              "style": {
+                "backgroundColor": "#232830",
+                "border": "1px solid #3A4250",
+                "borderRadius": "6px"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "P101CardTitle"
+                },
+                "props": {
+                  "text": "P-101 원유 이송 펌프",
+                  "style": {
+                    "color": "#E6E9EE",
+                    "fontSize": "16px",
+                    "fontWeight": "bold"
+                  }
+                },
+                "position": {
+                  "x": 10,
+                  "y": 6,
+                  "width": 320,
+                  "height": 26
+                }
+              },
+              {
+                "type": "ia.display.view",
+                "meta": {
+                  "name": "P101CardRow0"
+                },
+                "position": {
+                  "x": 10,
+                  "y": 36,
+                  "width": 320,
+                  "height": 30
+                },
+                "props": {
+                  "path": "Components/TagValue",
+                  "params": {
+                    "tagPath": "[default]CDU-1/P-101/FLOW",
+                    "label": "유량",
+                    "lo": 10
+                  },
+                  "useDefaultViewWidth": false,
+                  "useDefaultViewHeight": false
+                }
+              },
+              {
+                "type": "ia.display.view",
+                "meta": {
+                  "name": "P101CardRow1"
+                },
+                "position": {
+                  "x": 10,
+                  "y": 69,
+                  "width": 320,
+                  "height": 30
+                },
+                "props": {
+                  "path": "Components/TagValue",
+                  "params": {
+                    "tagPath": "[default]CDU-1/P-101/DISCH_PRESS",
+                    "label": "토출 압력"
+                  },
+                  "useDefaultViewWidth": false,
+                  "useDefaultViewHeight": false
+                }
+              },
+              {
+                "type": "ia.display.view",
+                "meta": {
+                  "name": "P101CardRow2"
+                },
+                "position": {
+                  "x": 10,
+                  "y": 102,
+                  "width": 320,
+                  "height": 30
+                },
+                "props": {
+                  "path": "Components/TagValue",
+                  "params": {
+                    "tagPath": "[default]CDU-1/P-101/VIB",
+                    "label": "진동",
+                    "hi": 4.5,
+                    "hihi": 7.1
+                  },
+                  "useDefaultViewWidth": false,
+                  "useDefaultViewHeight": false
+                }
+              },
+              {
+                "type": "ia.display.view",
+                "meta": {
+                  "name": "P101CardRow3"
+                },
+                "position": {
+                  "x": 10,
+                  "y": 135,
+                  "width": 320,
+                  "height": 30
+                },
+                "props": {
+                  "path": "Components/TagValue",
+                  "params": {
+                    "tagPath": "[default]CDU-1/P-101/BRG_TEMP",
+                    "label": "베어링 온도",
+                    "hi": 80
+                  },
+                  "useDefaultViewWidth": false,
+                  "useDefaultViewHeight": false
+                }
+              },
+              {
+                "type": "ia.display.view",
+                "meta": {
+                  "name": "P101CardRow4"
+                },
+                "position": {
+                  "x": 10,
+                  "y": 168,
+                  "width": 320,
+                  "height": 30
+                },
+                "props": {
+                  "path": "Components/TagValue",
+                  "params": {
+                    "tagPath": "[default]CDU-1/P-101/CURRENT",
+                    "label": "모터 전류"
+                  },
+                  "useDefaultViewWidth": false,
+                  "useDefaultViewHeight": false
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.coord",
+            "meta": {
+              "name": "H101Card"
+            },
+            "position": {
+              "x": 380,
+              "y": 380,
+              "width": 340,
+              "height": 244
+            },
+            "props": {
+              "style": {
+                "backgroundColor": "#232830",
+                "border": "1px solid #3A4250",
+                "borderRadius": "6px"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "H101CardTitle"
+                },
+                "props": {
+                  "text": "H-101 상압 가열로",
+                  "style": {
+                    "color": "#E6E9EE",
+                    "fontSize": "16px",
+                    "fontWeight": "bold"
+                  }
+                },
+                "position": {
+                  "x": 10,
+                  "y": 6,
+                  "width": 320,
+                  "height": 26
+                }
+              },
+              {
+                "type": "ia.display.view",
+                "meta": {
+                  "name": "H101CardRow0"
+                },
+                "position": {
+                  "x": 10,
+                  "y": 36,
+                  "width": 320,
+                  "height": 30
+                },
+                "props": {
+                  "path": "Components/TagValue",
+                  "params": {
+                    "tagPath": "[default]CDU-1/H-101/OUTLET_TEMP",
+                    "label": "출구 온도"
+                  },
+                  "useDefaultViewWidth": false,
+                  "useDefaultViewHeight": false
+                }
+              },
+              {
+                "type": "ia.display.view",
+                "meta": {
+                  "name": "H101CardRow1"
+                },
+                "position": {
+                  "x": 10,
+                  "y": 69,
+                  "width": 320,
+                  "height": 30
+                },
+                "props": {
+                  "path": "Components/TagValue",
+                  "params": {
+                    "tagPath": "[default]CDU-1/H-101/FUEL_FLOW",
+                    "label": "연료 유량"
+                  },
+                  "useDefaultViewWidth": false,
+                  "useDefaultViewHeight": false
+                }
+              },
+              {
+                "type": "ia.display.view",
+                "meta": {
+                  "name": "H101CardRow2"
+                },
+                "position": {
+                  "x": 10,
+                  "y": 102,
+                  "width": 320,
+                  "height": 30
+                },
+                "props": {
+                  "path": "Components/TagValue",
+                  "params": {
+                    "tagPath": "[default]CDU-1/H-101/O2",
+                    "label": "배가스 O2",
+                    "lo": 1.5
+                  },
+                  "useDefaultViewWidth": false,
+                  "useDefaultViewHeight": false
+                }
+              },
+              {
+                "type": "ia.display.view",
+                "meta": {
+                  "name": "H101CardRow3"
+                },
+                "position": {
+                  "x": 10,
+                  "y": 135,
+                  "width": 320,
+                  "height": 30
+                },
+                "props": {
+                  "path": "Components/TagValue",
+                  "params": {
+                    "tagPath": "[default]CDU-1/H-101/CO",
+                    "label": "배가스 CO",
+                    "hi": 100,
+                    "format": "#,##0"
+                  },
+                  "useDefaultViewWidth": false,
+                  "useDefaultViewHeight": false
+                }
+              },
+              {
+                "type": "ia.display.view",
+                "meta": {
+                  "name": "H101CardRow4"
+                },
+                "position": {
+                  "x": 10,
+                  "y": 168,
+                  "width": 320,
+                  "height": 30
+                },
+                "props": {
+                  "path": "Components/TagValue",
+                  "params": {
+                    "tagPath": "[default]CDU-1/H-101/FLUE_TEMP",
+                    "label": "배가스 온도"
+                  },
+                  "useDefaultViewWidth": false,
+                  "useDefaultViewHeight": false
+                }
+              },
+              {
+                "type": "ia.display.view",
+                "meta": {
+                  "name": "H101CardRow5"
+                },
+                "position": {
+                  "x": 10,
+                  "y": 201,
+                  "width": 320,
+                  "height": 30
+                },
+                "props": {
+                  "path": "Components/TagValue",
+                  "params": {
+                    "tagPath": "[default]CDU-1/H-101/EFFICIENCY",
+                    "label": "열효율"
+                  },
+                  "useDefaultViewWidth": false,
+                  "useDefaultViewHeight": false
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.coord",
+            "meta": {
+              "name": "C101Card"
+            },
+            "position": {
+              "x": 1010,
+              "y": 40,
+              "width": 330,
+              "height": 475
+            },
+            "props": {
+              "style": {
+                "backgroundColor": "#232830",
+                "border": "1px solid #3A4250",
+                "borderRadius": "6px"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "C101CardTitle"
+                },
+                "props": {
+                  "text": "C-101 상압 증류탑",
+                  "style": {
+                    "color": "#E6E9EE",
+                    "fontSize": "16px",
+                    "fontWeight": "bold"
+                  }
+                },
+                "position": {
+                  "x": 10,
+                  "y": 6,
+                  "width": 310,
+                  "height": 26
+                }
+              },
+              {
+                "type": "ia.display.view",
+                "meta": {
+                  "name": "C101CardRow0"
+                },
+                "position": {
+                  "x": 10,
+                  "y": 36,
+                  "width": 310,
+                  "height": 30
+                },
+                "props": {
+                  "path": "Components/TagValue",
+                  "params": {
+                    "tagPath": "[default]CDU-1/C-101/FEED_FLOW",
+                    "label": "원유 투입량"
+                  },
+                  "useDefaultViewWidth": false,
+                  "useDefaultViewHeight": false
+                }
+              },
+              {
+                "type": "ia.display.view",
+                "meta": {
+                  "name": "C101CardRow1"
+                },
+                "position": {
+                  "x": 10,
+                  "y": 69,
+                  "width": 310,
+                  "height": 30
+                },
+                "props": {
+                  "path": "Components/TagValue",
+                  "params": {
+                    "tagPath": "[default]CDU-1/C-101/TOP_TEMP",
+                    "label": "탑정 온도"
+                  },
+                  "useDefaultViewWidth": false,
+                  "useDefaultViewHeight": false
+                }
+              },
+              {
+                "type": "ia.display.view",
+                "meta": {
+                  "name": "C101CardRow2"
+                },
+                "position": {
+                  "x": 10,
+                  "y": 102,
+                  "width": 310,
+                  "height": 30
+                },
+                "props": {
+                  "path": "Components/TagValue",
+                  "params": {
+                    "tagPath": "[default]CDU-1/C-101/TOP_PRESS",
+                    "label": "탑정 압력",
+                    "hi": 1.4,
+                    "format": "0.000"
+                  },
+                  "useDefaultViewWidth": false,
+                  "useDefaultViewHeight": false
+                }
+              },
+              {
+                "type": "ia.display.view",
+                "meta": {
+                  "name": "C101CardRow3"
+                },
+                "position": {
+                  "x": 10,
+                  "y": 135,
+                  "width": 310,
+                  "height": 30
+                },
+                "props": {
+                  "path": "Components/TagValue",
+                  "params": {
+                    "tagPath": "[default]CDU-1/C-101/REFLUX_RATIO",
+                    "label": "환류비",
+                    "format": "0.000"
+                  },
+                  "useDefaultViewWidth": false,
+                  "useDefaultViewHeight": false
+                }
+              },
+              {
+                "type": "ia.display.view",
+                "meta": {
+                  "name": "C101CardRow4"
+                },
+                "position": {
+                  "x": 10,
+                  "y": 168,
+                  "width": 310,
+                  "height": 30
+                },
+                "props": {
+                  "path": "Components/TagValue",
+                  "params": {
+                    "tagPath": "[default]CDU-1/C-101/TRAY10_TEMP",
+                    "label": "10단 온도"
+                  },
+                  "useDefaultViewWidth": false,
+                  "useDefaultViewHeight": false
+                }
+              },
+              {
+                "type": "ia.display.view",
+                "meta": {
+                  "name": "C101CardRow5"
+                },
+                "position": {
+                  "x": 10,
+                  "y": 201,
+                  "width": 310,
+                  "height": 30
+                },
+                "props": {
+                  "path": "Components/TagValue",
+                  "params": {
+                    "tagPath": "[default]CDU-1/C-101/TRAY20_TEMP",
+                    "label": "20단 온도"
+                  },
+                  "useDefaultViewWidth": false,
+                  "useDefaultViewHeight": false
+                }
+              },
+              {
+                "type": "ia.display.view",
+                "meta": {
+                  "name": "C101CardRow6"
+                },
+                "position": {
+                  "x": 10,
+                  "y": 234,
+                  "width": 310,
+                  "height": 30
+                },
+                "props": {
+                  "path": "Components/TagValue",
+                  "params": {
+                    "tagPath": "[default]CDU-1/C-101/NAPHTHA_DRAW_TEMP",
+                    "label": "나프타 인출 온도"
+                  },
+                  "useDefaultViewWidth": false,
+                  "useDefaultViewHeight": false
+                }
+              },
+              {
+                "type": "ia.display.view",
+                "meta": {
+                  "name": "C101CardRow7"
+                },
+                "position": {
+                  "x": 10,
+                  "y": 267,
+                  "width": 310,
+                  "height": 30
+                },
+                "props": {
+                  "path": "Components/TagValue",
+                  "params": {
+                    "tagPath": "[default]CDU-1/C-101/BOTTOM_TEMP",
+                    "label": "탑저 온도"
+                  },
+                  "useDefaultViewWidth": false,
+                  "useDefaultViewHeight": false
+                }
+              },
+              {
+                "type": "ia.display.view",
+                "meta": {
+                  "name": "C101CardRow8"
+                },
+                "position": {
+                  "x": 10,
+                  "y": 300,
+                  "width": 310,
+                  "height": 30
+                },
+                "props": {
+                  "path": "Components/TagValue",
+                  "params": {
+                    "tagPath": "[default]CDU-1/C-101/LPG_FLOW",
+                    "label": "LPG"
+                  },
+                  "useDefaultViewWidth": false,
+                  "useDefaultViewHeight": false
+                }
+              },
+              {
+                "type": "ia.display.view",
+                "meta": {
+                  "name": "C101CardRow9"
+                },
+                "position": {
+                  "x": 10,
+                  "y": 333,
+                  "width": 310,
+                  "height": 30
+                },
+                "props": {
+                  "path": "Components/TagValue",
+                  "params": {
+                    "tagPath": "[default]CDU-1/C-101/NAPHTHA_FLOW",
+                    "label": "나프타"
+                  },
+                  "useDefaultViewWidth": false,
+                  "useDefaultViewHeight": false
+                }
+              },
+              {
+                "type": "ia.display.view",
+                "meta": {
+                  "name": "C101CardRow10"
+                },
+                "position": {
+                  "x": 10,
+                  "y": 366,
+                  "width": 310,
+                  "height": 30
+                },
+                "props": {
+                  "path": "Components/TagValue",
+                  "params": {
+                    "tagPath": "[default]CDU-1/C-101/KERO_FLOW",
+                    "label": "등유"
+                  },
+                  "useDefaultViewWidth": false,
+                  "useDefaultViewHeight": false
+                }
+              },
+              {
+                "type": "ia.display.view",
+                "meta": {
+                  "name": "C101CardRow11"
+                },
+                "position": {
+                  "x": 10,
+                  "y": 399,
+                  "width": 310,
+                  "height": 30
+                },
+                "props": {
+                  "path": "Components/TagValue",
+                  "params": {
+                    "tagPath": "[default]CDU-1/C-101/DIESEL_FLOW",
+                    "label": "경유"
+                  },
+                  "useDefaultViewWidth": false,
+                  "useDefaultViewHeight": false
+                }
+              },
+              {
+                "type": "ia.display.view",
+                "meta": {
+                  "name": "C101CardRow12"
+                },
+                "position": {
+                  "x": 10,
+                  "y": 432,
+                  "width": 310,
+                  "height": 30
+                },
+                "props": {
+                  "path": "Components/TagValue",
+                  "params": {
+                    "tagPath": "[default]CDU-1/C-101/RESID_FLOW",
+                    "label": "잔사유"
+                  },
+                  "useDefaultViewWidth": false,
+                  "useDefaultViewHeight": false
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

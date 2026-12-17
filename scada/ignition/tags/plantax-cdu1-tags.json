@@ -1,0 +1,477 @@
+{
+  "tags": [
+    {
+      "name": "CDU-1",
+      "tagType": "Folder",
+      "tags": [
+        {
+          "name": "SIM_CLOCK_H",
+          "tagType": "AtomicTag",
+          "valueSource": "opc",
+          "opcServer": "PlantSim",
+          "opcItemPath": "nsu=urn:plantax:sim;s=CDU-1.SIM_CLOCK_H",
+          "dataType": "Float8",
+          "engUnit": "h",
+          "formatString": "#,##0.00",
+          "documentation": "시뮬레이션 경과 시간"
+        },
+        {
+          "name": "C-101",
+          "tagType": "Folder",
+          "tags": [
+            {
+              "name": "FEED_FLOW",
+              "tagType": "AtomicTag",
+              "valueSource": "opc",
+              "opcServer": "PlantSim",
+              "opcItemPath": "nsu=urn:plantax:sim;s=C-101.FEED_FLOW",
+              "dataType": "Float8",
+              "engUnit": "t/h",
+              "engLow": 0,
+              "engHigh": 600,
+              "formatString": "#,##0.00",
+              "documentation": "C-101.FEED_FLOW 원유 투입량",
+              "tooltip": "원유 투입량",
+              "historyEnabled": true,
+              "historyProvider": "PlantHistorian"
+            },
+            {
+              "name": "TOP_TEMP",
+              "tagType": "AtomicTag",
+              "valueSource": "opc",
+              "opcServer": "PlantSim",
+              "opcItemPath": "nsu=urn:plantax:sim;s=C-101.TOP_TEMP",
+              "dataType": "Float8",
+              "engUnit": "°C",
+              "engLow": 80,
+              "engHigh": 160,
+              "formatString": "#,##0.00",
+              "documentation": "C-101.TOP_TEMP 상압탑 탑정 온도",
+              "tooltip": "상압탑 탑정 온도",
+              "historyEnabled": true,
+              "historyProvider": "PlantHistorian"
+            },
+            {
+              "name": "TOP_PRESS",
+              "tagType": "AtomicTag",
+              "valueSource": "opc",
+              "opcServer": "PlantSim",
+              "opcItemPath": "nsu=urn:plantax:sim;s=C-101.TOP_PRESS",
+              "dataType": "Float8",
+              "engUnit": "kg/cm²g",
+              "engLow": 0,
+              "engHigh": 2.5,
+              "formatString": "#,##0.00",
+              "documentation": "C-101.TOP_PRESS 탑정 압력",
+              "tooltip": "탑정 압력",
+              "historyEnabled": true,
+              "historyProvider": "PlantHistorian",
+              "alarms": [
+                {
+                  "name": "TOP_PRESS_HI",
+                  "mode": "AboveValue",
+                  "setpointA": 1.4,
+                  "priority": "High",
+                  "deadband": 0.02,
+                  "label": "C-101 탑정 압력 높음",
+                  "displayPath": "CDU-1/C-101"
+                }
+              ]
+            },
+            {
+              "name": "REFLUX_FLOW",
+              "tagType": "AtomicTag",
+              "valueSource": "opc",
+              "opcServer": "PlantSim",
+              "opcItemPath": "nsu=urn:plantax:sim;s=C-101.REFLUX_FLOW",
+              "dataType": "Float8",
+              "engUnit": "t/h",
+              "engLow": 0,
+              "engHigh": 200,
+              "formatString": "#,##0.00",
+              "documentation": "C-101.REFLUX_FLOW 환류량",
+              "tooltip": "환류량"
+            },
+            {
+              "name": "REFLUX_RATIO",
+              "tagType": "AtomicTag",
+              "valueSource": "opc",
+              "opcServer": "PlantSim",
+              "opcItemPath": "nsu=urn:plantax:sim;s=C-101.REFLUX_RATIO",
+              "dataType": "Float8",
+              "engUnit": "-",
+              "engLow": 0,
+              "engHigh": 3,
+              "formatString": "#,##0.00",
+              "documentation": "C-101.REFLUX_RATIO 환류비(환류/나프타)",
+              "tooltip": "환류비(환류/나프타)"
+            },
+            {
+              "name": "TRAY10_TEMP",
+              "tagType": "AtomicTag",
+              "valueSource": "opc",
+              "opcServer": "PlantSim",
+              "opcItemPath": "nsu=urn:plantax:sim;s=C-101.TRAY10_TEMP",
+              "dataType": "Float8",
+              "engUnit": "°C",
+              "engLow": 100,
+              "engHigh": 250,
+              "formatString": "#,##0.00",
+              "documentation": "C-101.TRAY10_TEMP 10단 온도",
+              "tooltip": "10단 온도"
+            },
+            {
+              "name": "TRAY20_TEMP",
+              "tagType": "AtomicTag",
+              "valueSource": "opc",
+              "opcServer": "PlantSim",
+              "opcItemPath": "nsu=urn:plantax:sim;s=C-101.TRAY20_TEMP",
+              "dataType": "Float8",
+              "engUnit": "°C",
+              "engLow": 150,
+              "engHigh": 300,
+              "formatString": "#,##0.00",
+              "documentation": "C-101.TRAY20_TEMP 20단 온도",
+              "tooltip": "20단 온도"
+            },
+            {
+              "name": "BOTTOM_TEMP",
+              "tagType": "AtomicTag",
+              "valueSource": "opc",
+              "opcServer": "PlantSim",
+              "opcItemPath": "nsu=urn:plantax:sim;s=C-101.BOTTOM_TEMP",
+              "dataType": "Float8",
+              "engUnit": "°C",
+              "engLow": 250,
+              "engHigh": 400,
+              "formatString": "#,##0.00",
+              "documentation": "C-101.BOTTOM_TEMP 탑저 온도",
+              "tooltip": "탑저 온도"
+            },
+            {
+              "name": "NAPHTHA_DRAW_TEMP",
+              "tagType": "AtomicTag",
+              "valueSource": "opc",
+              "opcServer": "PlantSim",
+              "opcItemPath": "nsu=urn:plantax:sim;s=C-101.NAPHTHA_DRAW_TEMP",
+              "dataType": "Float8",
+              "engUnit": "°C",
+              "engLow": 100,
+              "engHigh": 200,
+              "formatString": "#,##0.00",
+              "documentation": "C-101.NAPHTHA_DRAW_TEMP 나프타 인출 온도",
+              "tooltip": "나프타 인출 온도"
+            },
+            {
+              "name": "LPG_FLOW",
+              "tagType": "AtomicTag",
+              "valueSource": "opc",
+              "opcServer": "PlantSim",
+              "opcItemPath": "nsu=urn:plantax:sim;s=C-101.LPG_FLOW",
+              "dataType": "Float8",
+              "engUnit": "t/h",
+              "engLow": 0,
+              "engHigh": 30,
+              "formatString": "#,##0.00",
+              "documentation": "C-101.LPG_FLOW LPG 생산량",
+              "tooltip": "LPG 생산량"
+            },
+            {
+              "name": "NAPHTHA_FLOW",
+              "tagType": "AtomicTag",
+              "valueSource": "opc",
+              "opcServer": "PlantSim",
+              "opcItemPath": "nsu=urn:plantax:sim;s=C-101.NAPHTHA_FLOW",
+              "dataType": "Float8",
+              "engUnit": "t/h",
+              "engLow": 0,
+              "engHigh": 120,
+              "formatString": "#,##0.00",
+              "documentation": "C-101.NAPHTHA_FLOW 나프타",
+              "tooltip": "나프타"
+            },
+            {
+              "name": "KERO_FLOW",
+              "tagType": "AtomicTag",
+              "valueSource": "opc",
+              "opcServer": "PlantSim",
+              "opcItemPath": "nsu=urn:plantax:sim;s=C-101.KERO_FLOW",
+              "dataType": "Float8",
+              "engUnit": "t/h",
+              "engLow": 0,
+              "engHigh": 100,
+              "formatString": "#,##0.00",
+              "documentation": "C-101.KERO_FLOW 등유",
+              "tooltip": "등유"
+            },
+            {
+              "name": "DIESEL_FLOW",
+              "tagType": "AtomicTag",
+              "valueSource": "opc",
+              "opcServer": "PlantSim",
+              "opcItemPath": "nsu=urn:plantax:sim;s=C-101.DIESEL_FLOW",
+              "dataType": "Float8",
+              "engUnit": "t/h",
+              "engLow": 0,
+              "engHigh": 200,
+              "formatString": "#,##0.00",
+              "documentation": "C-101.DIESEL_FLOW 경유",
+              "tooltip": "경유"
+            },
+            {
+              "name": "RESID_FLOW",
+              "tagType": "AtomicTag",
+              "valueSource": "opc",
+              "opcServer": "PlantSim",
+              "opcItemPath": "nsu=urn:plantax:sim;s=C-101.RESID_FLOW",
+              "dataType": "Float8",
+              "engUnit": "t/h",
+              "engLow": 0,
+              "engHigh": 300,
+              "formatString": "#,##0.00",
+              "documentation": "C-101.RESID_FLOW 잔사유",
+              "tooltip": "잔사유"
+            }
+          ]
+        },
+        {
+          "name": "H-101",
+          "tagType": "Folder",
+          "tags": [
+            {
+              "name": "OUTLET_TEMP",
+              "tagType": "AtomicTag",
+              "valueSource": "opc",
+              "opcServer": "PlantSim",
+              "opcItemPath": "nsu=urn:plantax:sim;s=H-101.OUTLET_TEMP",
+              "dataType": "Float8",
+              "engUnit": "°C",
+              "engLow": 300,
+              "engHigh": 400,
+              "formatString": "#,##0.00",
+              "documentation": "H-101.OUTLET_TEMP 가열로 출구 온도",
+              "tooltip": "가열로 출구 온도",
+              "historyEnabled": true,
+              "historyProvider": "PlantHistorian"
+            },
+            {
+              "name": "FUEL_FLOW",
+              "tagType": "AtomicTag",
+              "valueSource": "opc",
+              "opcServer": "PlantSim",
+              "opcItemPath": "nsu=urn:plantax:sim;s=H-101.FUEL_FLOW",
+              "dataType": "Float8",
+              "engUnit": "t/h",
+              "engLow": 0,
+              "engHigh": 15,
+              "formatString": "#,##0.00",
+              "documentation": "H-101.FUEL_FLOW 연료 사용량",
+              "tooltip": "연료 사용량",
+              "historyEnabled": true,
+              "historyProvider": "PlantHistorian"
+            },
+            {
+              "name": "O2",
+              "tagType": "AtomicTag",
+              "valueSource": "opc",
+              "opcServer": "PlantSim",
+              "opcItemPath": "nsu=urn:plantax:sim;s=H-101.O2",
+              "dataType": "Float8",
+              "engUnit": "%",
+              "engLow": 0,
+              "engHigh": 10,
+              "formatString": "#,##0.00",
+              "documentation": "H-101.O2 배가스 O2",
+              "tooltip": "배가스 O2",
+              "historyEnabled": true,
+              "historyProvider": "PlantHistorian",
+              "alarms": [
+                {
+                  "name": "O2_LO",
+                  "mode": "BelowValue",
+                  "setpointA": 1.5,
+                  "priority": "High",
+                  "deadband": 0.1,
+                  "label": "H-101 배가스 O2 낮음",
+                  "displayPath": "CDU-1/H-101"
+                }
+              ]
+            },
+            {
+              "name": "FLUE_TEMP",
+              "tagType": "AtomicTag",
+              "valueSource": "opc",
+              "opcServer": "PlantSim",
+              "opcItemPath": "nsu=urn:plantax:sim;s=H-101.FLUE_TEMP",
+              "dataType": "Float8",
+              "engUnit": "°C",
+              "engLow": 100,
+              "engHigh": 300,
+              "formatString": "#,##0.00",
+              "documentation": "H-101.FLUE_TEMP 배가스 온도",
+              "tooltip": "배가스 온도"
+            },
+            {
+              "name": "CO",
+              "tagType": "AtomicTag",
+              "valueSource": "opc",
+              "opcServer": "PlantSim",
+              "opcItemPath": "nsu=urn:plantax:sim;s=H-101.CO",
+              "dataType": "Float8",
+              "engUnit": "ppm",
+              "engLow": 0,
+              "engHigh": 500,
+              "formatString": "#,##0.00",
+              "documentation": "H-101.CO 배가스 CO",
+              "tooltip": "배가스 CO",
+              "historyEnabled": true,
+              "historyProvider": "PlantHistorian",
+              "alarms": [
+                {
+                  "name": "CO_HI",
+                  "mode": "AboveValue",
+                  "setpointA": 100,
+                  "priority": "High",
+                  "deadband": 5,
+                  "label": "H-101 배가스 CO 높음",
+                  "displayPath": "CDU-1/H-101"
+                }
+              ]
+            },
+            {
+              "name": "EFFICIENCY",
+              "tagType": "AtomicTag",
+              "valueSource": "opc",
+              "opcServer": "PlantSim",
+              "opcItemPath": "nsu=urn:plantax:sim;s=H-101.EFFICIENCY",
+              "dataType": "Float8",
+              "engUnit": "%",
+              "engLow": 70,
+              "engHigh": 100,
+              "formatString": "#,##0.00",
+              "documentation": "H-101.EFFICIENCY 열효율",
+              "tooltip": "열효율",
+              "historyEnabled": true,
+              "historyProvider": "PlantHistorian"
+            }
+          ]
+        },
+        {
+          "name": "P-101",
+          "tagType": "Folder",
+          "tags": [
+            {
+              "name": "FLOW",
+              "tagType": "AtomicTag",
+              "valueSource": "opc",
+              "opcServer": "PlantSim",
+              "opcItemPath": "nsu=urn:plantax:sim;s=P-101.FLOW",
+              "dataType": "Float8",
+              "engUnit": "t/h",
+              "engLow": 0,
+              "engHigh": 600,
+              "formatString": "#,##0.00",
+              "documentation": "P-101.FLOW 원유 이송량(=FEED_FLOW)",
+              "tooltip": "원유 이송량(=FEED_FLOW)",
+              "historyEnabled": true,
+              "historyProvider": "PlantHistorian"
+            },
+            {
+              "name": "DISCH_PRESS",
+              "tagType": "AtomicTag",
+              "valueSource": "opc",
+              "opcServer": "PlantSim",
+              "opcItemPath": "nsu=urn:plantax:sim;s=P-101.DISCH_PRESS",
+              "dataType": "Float8",
+              "engUnit": "kg/cm²g",
+              "engLow": 0,
+              "engHigh": 25,
+              "formatString": "#,##0.00",
+              "documentation": "P-101.DISCH_PRESS 토출 압력",
+              "tooltip": "토출 압력"
+            },
+            {
+              "name": "VIB",
+              "tagType": "AtomicTag",
+              "valueSource": "opc",
+              "opcServer": "PlantSim",
+              "opcItemPath": "nsu=urn:plantax:sim;s=P-101.VIB",
+              "dataType": "Float8",
+              "engUnit": "mm/s",
+              "engLow": 0,
+              "engHigh": 10,
+              "formatString": "#,##0.00",
+              "documentation": "P-101.VIB 베어링 진동 RMS",
+              "tooltip": "베어링 진동 RMS",
+              "historyEnabled": true,
+              "historyProvider": "PlantHistorian",
+              "alarms": [
+                {
+                  "name": "VIB_HI",
+                  "mode": "AboveValue",
+                  "setpointA": 4.5,
+                  "priority": "Medium",
+                  "deadband": 0.2,
+                  "label": "P-101 진동 높음(경고)",
+                  "displayPath": "CDU-1/P-101"
+                },
+                {
+                  "name": "VIB_HIHI",
+                  "mode": "AboveValue",
+                  "setpointA": 7.1,
+                  "priority": "Critical",
+                  "deadband": 0.2,
+                  "label": "P-101 진동 매우 높음(고장)",
+                  "displayPath": "CDU-1/P-101"
+                }
+              ]
+            },
+            {
+              "name": "BRG_TEMP",
+              "tagType": "AtomicTag",
+              "valueSource": "opc",
+              "opcServer": "PlantSim",
+              "opcItemPath": "nsu=urn:plantax:sim;s=P-101.BRG_TEMP",
+              "dataType": "Float8",
+              "engUnit": "°C",
+              "engLow": 0,
+              "engHigh": 120,
+              "formatString": "#,##0.00",
+              "documentation": "P-101.BRG_TEMP 베어링 온도",
+              "tooltip": "베어링 온도",
+              "historyEnabled": true,
+              "historyProvider": "PlantHistorian",
+              "alarms": [
+                {
+                  "name": "BRG_TEMP_HI",
+                  "mode": "AboveValue",
+                  "setpointA": 80,
+                  "priority": "High",
+                  "deadband": 1,
+                  "label": "P-101 베어링 온도 높음",
+                  "displayPath": "CDU-1/P-101"
+                }
+              ]
+            },
+            {
+              "name": "CURRENT",
+              "tagType": "AtomicTag",
+              "valueSource": "opc",
+              "opcServer": "PlantSim",
+              "opcItemPath": "nsu=urn:plantax:sim;s=P-101.CURRENT",
+              "dataType": "Float8",
+              "engUnit": "A",
+              "engLow": 0,
+              "engHigh": 200,
+              "formatString": "#,##0.00",
+              "documentation": "P-101.CURRENT 모터 전류",
+              "tooltip": "모터 전류",
+              "historyEnabled": true,
+              "historyProvider": "PlantHistorian"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

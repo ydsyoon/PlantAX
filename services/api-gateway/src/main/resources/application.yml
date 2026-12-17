@@ -1,0 +1,119 @@
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+
+spring:
+  application:
+    name: api-gateway
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/plantax}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://keycloak:8080/realms/plantax/protocol/openid-connect/certs}
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 5000
+            response-timeout: 120s
+            pool:
+              max-idle-time: 4s
+              max-life-time: 5m
+              eviction-interval: 2s
+          websocket:
+            allowed-origins: ${plantax.cors.allowed-origins}
+          default-filters:
+            - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials Vary, RETAIN_FIRST
+          routes:
+            - id: process-sim
+              uri: ${plantax.routes.sim}
+              predicates:
+                - Path=/api/sim/**
+            - id: historian
+              uri: ${plantax.routes.historian}
+              predicates:
+                - Path=/api/historian/**
+            - id: historian-ws
+              uri: ${plantax.routes.historian}
+              predicates:
+                - Path=/ws,/ws/**
+            - id: production
+              uri: ${plantax.routes.production}
+              predicates:
+                - Path=/api/production/**
+            - id: asset
+              uri: ${plantax.routes.asset}
+              predicates:
+                - Path=/api/asset/**
+            - id: she
+              uri: ${plantax.routes.she}
+              predicates:
+                - Path=/api/she/**
+            - id: batch
+              uri: ${plantax.routes.batch}
+              predicates:
+                - Path=/api/batch/**
+            - id: ai-anomaly
+              uri: ${plantax.routes.ai-anomaly}
+              predicates:
+                - Path=/api/ai/anomaly/**
+            - id: ai-softsensor
+              uri: ${plantax.routes.ai-softsensor}
+              predicates:
+                - Path=/api/ai/softsensor/**
+            - id: ai-energy
+              uri: ${plantax.routes.ai-energy}
+              predicates:
+                - Path=/api/ai/energy/**
+            - id: ai-rag
+              uri: ${plantax.routes.ai-rag}
+              predicates:
+                - Path=/api/ai/rag/**
+            - id: ai-vision
+              uri: ${plantax.routes.ai-vision}
+              predicates:
+                - Path=/api/ai/vision/**
+
+plantax:
+  auth:
+    mode: ${PLANTAX_AUTH:keycloak}
+  cors:
+    allowed-origins: ${PLANTAX_CORS_ORIGINS:http://localhost:3000,http://localhost:3001,http://localhost:3002,http://localhost:5173,http://localhost:5174,http://localhost:5175}
+  rate-limit:
+    enabled: ${PLANTAX_RATE_LIMIT_ENABLED:true}
+    capacity: ${PLANTAX_RATE_LIMIT_CAPACITY:200}
+    refill-tokens-per-second: ${PLANTAX_RATE_LIMIT_REFILL_PER_SECOND:100}
+  routes:
+    sim: ${SIM_URL:http://process-sim:8100}
+    historian: ${HISTORIAN_URL:http://historian-svc:8084}
+    production: ${PRODUCTION_URL:http://production-svc:8081}
+    asset: ${ASSET_URL:http://asset-svc:8082}
+    she: ${SHE_URL:http://she-svc:8083}
+    batch: ${BATCH_URL:http://batch-svc:8085}
+    ai-anomaly: ${AI_ANOMALY_URL:http://ai-anomaly:8201}
+    ai-softsensor: ${AI_SOFTSENSOR_URL:http://ai-softsensor:8202}
+    ai-energy: ${AI_ENERGY_URL:http://ai-energy:8203}
+    ai-rag: ${AI_RAG_URL:http://ai-rag:8204}
+    ai-vision: ${AI_VISION_URL:http://ai-vision:8205}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  tracing:
+    sampling:
+      probability: 1.0
+  otlp:
+    metrics:
+      export:
+        enabled: false
+  metrics:
+    tags:
+      application: ${spring.application.name}

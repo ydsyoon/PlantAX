@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plantax.dev/schemas/she.ppe.violation.json",
+  "title": "she.ppe.violation",
+  "type": "object",
+  "properties": {
+    "eventId": {
+      "type": "string"
+    },
+    "ts": {
+      "type": "integer"
+    },
+    "cameraId": {
+      "type": "string"
+    },
+    "zone": {
+      "type": "string"
+    },
+    "violation": {
+      "enum": [
+        "NO_HELMET",
+        "NO_VEST",
+        "RESTRICTED_ZONE"
+      ]
+    },
+    "confidence": {
+      "type": "number"
+    },
+    "bbox": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "snapshotUrl": {
+      "type": "string"
+    },
+    "modelVersion": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "eventId",
+    "ts",
+    "cameraId",
+    "violation",
+    "confidence"
+  ],
+  "additionalProperties": true
+}

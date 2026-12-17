@@ -1,0 +1,448 @@
+global:
+  imageRegistry: ghcr.io/plantax
+  imageTag: 0.1.0
+  imagePullPolicy: IfNotPresent
+  env:
+    KAFKA_BOOTSTRAP: kafka:9092
+    SIM_URL: http://process-sim:8100
+    HISTORIAN_URL: http://historian-svc:8084
+    MLFLOW_TRACKING_URI: http://mlflow:5000
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+ingress:
+  enabled: true
+  className: traefik
+  hosts:
+  - host: console.plantax.local
+    service: console-web
+    port: 80
+  - host: twin.plantax.local
+    service: twin-web
+    port: 80
+  - host: mobile.plantax.local
+    service: she-mobile
+    port: 80
+  - host: api.plantax.local
+    service: api-gateway
+    port: 8080
+  - host: keycloak.plantax.local
+    service: keycloak
+    port: 8080
+networkPolicy:
+  enabled: true
+  monitoringNamespace: monitoring
+  itToOtClients:
+  - api-gateway
+  - production-svc
+  - she-svc
+  - ai-anomaly
+  - ai-softsensor
+  - ai-energy
+workloads:
+  process-sim:
+    enabled: true
+    tier: ot
+    replicas: 1
+    ports:
+    - name: http
+      port: 8100
+    - name: grpc
+      port: 50051
+    - name: modbus
+      port: 5020
+    metricsPath: /metrics
+    probe:
+      path: /health
+      port: 8100
+      initialDelaySeconds: 20
+  plant-sim-opcua:
+    enabled: true
+    tier: ot
+    replicas: 1
+    ports:
+    - name: http
+      port: 8111
+    - name: opcua
+      port: 4840
+    metricsPath: /metrics
+    probe:
+      path: /health
+      port: 8111
+      initialDelaySeconds: 20
+    env:
+      SIM_GRPC: process-sim:50051
+      OPCUA_ADVERTISED_HOST: plant-sim-opcua
+  edge-collector:
+    enabled: true
+    tier: ot
+    replicas: 1
+    ports:
+    - name: http
+      port: 8110
+    metricsPath: /metrics
+    probe:
+      path: /health
+      port: 8110
+      initialDelaySeconds: 20
+    env:
+      OPCUA_ENDPOINT: opc.tcp://plant-sim-opcua:4840/plantax
+      MQTT_HOST: hivemq
+      MQTT_PORT: '1883'
+    kind: StatefulSet
+    storage:
+      mountPath: /data
+      size: 2Gi
+  api-gateway:
+    enabled: true
+    tier: app
+    replicas: 2
+    ports:
+    - name: http
+      port: 8080
+    metricsPath: /actuator/prometheus
+    probe:
+      path: /actuator/health
+      port: 8080
+      initialDelaySeconds: 30
+    env:
+      PLANTAX_AUTH: keycloak
+      KEYCLOAK_ISSUER: http://keycloak.plantax.local/realms/plantax
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/plantax/protocol/openid-connect/certs
+    resources: &id001
+      requests:
+        cpu: 100m
+        memory: 384Mi
+      limits:
+        memory: 768Mi
+  historian-svc:
+    enabled: true
+    tier: app
+    replicas: 1
+    ports:
+    - name: http
+      port: 8084
+    metricsPath: /actuator/prometheus
+    probe:
+      path: /actuator/health
+      port: 8084
+      initialDelaySeconds: 40
+    env:
+      TSDB_URL: jdbc:postgresql://timescale:5432/historian
+      TSDB_USER: plantax
+      TSDB_PASSWORD: plantax
+    resources: *id001
+  production-svc:
+    enabled: true
+    tier: app
+    replicas: 1
+    ports:
+    - name: http
+      port: 8081
+    metricsPath: /actuator/prometheus
+    probe:
+      path: /actuator/health
+      port: 8081
+      initialDelaySeconds: 40
+    env:
+      ORACLE_URL: jdbc:oracle:thin:@oracle:1521/FREEPDB1
+      ORACLE_PASSWORD: plantax
+      ORACLE_USER: PRODUCTION
+    resources: *id001
+  asset-svc:
+    enabled: true
+    tier: app
+    replicas: 2
+    ports:
+    - name: http
+      port: 8082
+    metricsPath: /actuator/prometheus
+    probe:
+      path: /actuator/health
+      port: 8082
+      initialDelaySeconds: 40
+    env:
+      ORACLE_URL: jdbc:oracle:thin:@oracle:1521/FREEPDB1
+      ORACLE_PASSWORD: plantax
+      ORACLE_USER: ASSET
+    resources: *id001
+  she-svc:
+    enabled: true
+    tier: app
+    replicas: 2
+    ports:
+    - name: http
+      port: 8083
+    metricsPath: /actuator/prometheus
+    probe:
+      path: /actuator/health
+      port: 8083
+      initialDelaySeconds: 40
+    env:
+      ORACLE_URL: jdbc:oracle:thin:@oracle:1521/FREEPDB1
+      ORACLE_PASSWORD: plantax
+      ORACLE_USER: SHE
+      RAG_URL: http://ai-rag:8204
+    resources: *id001
+  batch-svc:
+    enabled: true
+    tier: app
+    replicas: 1
+    ports:
+    - name: http
+      port: 8085
+    metricsPath: /actuator/prometheus
+    probe:
+      path: /actuator/health
+      port: 8085
+      initialDelaySeconds: 40
+    env:
+      ORACLE_URL: jdbc:oracle:thin:@oracle:1521/FREEPDB1
+      ORACLE_PASSWORD: plantax
+      ORACLE_USER: BATCH
+      PRODUCTION_URL: http://production-svc:8081
+      ASSET_URL: http://asset-svc:8082
+      SHE_URL: http://she-svc:8083
+    resources: *id001
+  ai-anomaly:
+    enabled: true
+    tier: ai
+    replicas: 1
+    ports:
+    - name: http
+      port: 8201
+    metricsPath: /metrics
+    probe:
+      path: /health
+      port: 8201
+      initialDelaySeconds: 30
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+      limits:
+        memory: 1536Mi
+  ai-softsensor:
+    enabled: true
+    tier: ai
+    replicas: 1
+    ports:
+    - name: http
+      port: 8202
+    metricsPath: /metrics
+    probe:
+      path: /health
+      port: 8202
+      initialDelaySeconds: 30
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+      limits:
+        memory: 1536Mi
+  ai-energy:
+    enabled: true
+    tier: ai
+    replicas: 1
+    ports:
+    - name: http
+      port: 8203
+    metricsPath: /metrics
+    probe:
+      path: /health
+      port: 8203
+      initialDelaySeconds: 30
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+      limits:
+        memory: 1536Mi
+  ai-rag:
+    enabled: true
+    tier: ai
+    replicas: 1
+    ports:
+    - name: http
+      port: 8204
+    metricsPath: /metrics
+    probe:
+      path: /health
+      port: 8204
+      initialDelaySeconds: 30
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+      limits:
+        memory: 1536Mi
+    env:
+      ORACLE_DSN: oracle:1521/FREEPDB1
+      ORACLE_USER: RAG
+      ORACLE_PASSWORD: plantax
+      VECTOR_STORE: oracle
+      OLLAMA_BASE_URL: http://ollama:11434
+      LLM_PROVIDER: ollama
+      LLM_MODEL: qwen3:1.7b
+      EMBED_MODEL: nomic-embed-text
+  ai-vision:
+    enabled: true
+    tier: ai
+    replicas: 1
+    ports:
+    - name: http
+      port: 8205
+    metricsPath: /metrics
+    probe:
+      path: /health
+      port: 8205
+      initialDelaySeconds: 30
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+      limits:
+        memory: 1536Mi
+    env:
+      MQTT_HOST: hivemq
+      MQTT_PORT: '1883'
+  console-web:
+    enabled: true
+    tier: web
+    replicas: 1
+    ports:
+    - name: http
+      port: 80
+    probe:
+      path: /
+      port: 80
+      initialDelaySeconds: 5
+    env: &id002
+      API_BASE_URL: http://api.plantax.local
+      WS_URL: ws://api.plantax.local/ws
+      AUTH_ENABLED: 'true'
+      OIDC_AUTHORITY: http://keycloak.plantax.local/realms/plantax
+      OIDC_CLIENT_ID: plantax-web
+      TWIN_URL: http://twin.plantax.local
+      MOBILE_URL: http://mobile.plantax.local
+      GRAFANA_URL: http://grafana.plantax.local
+    resources:
+      requests:
+        cpu: 20m
+        memory: 32Mi
+      limits:
+        memory: 128Mi
+  twin-web:
+    enabled: true
+    tier: web
+    replicas: 1
+    ports:
+    - name: http
+      port: 80
+    probe:
+      path: /
+      port: 80
+      initialDelaySeconds: 5
+    env: *id002
+    resources:
+      requests:
+        cpu: 20m
+        memory: 32Mi
+      limits:
+        memory: 128Mi
+  she-mobile:
+    enabled: true
+    tier: web
+    replicas: 1
+    ports:
+    - name: http
+      port: 80
+    probe:
+      path: /
+      port: 80
+      initialDelaySeconds: 5
+    env: *id002
+    resources:
+      requests:
+        cpu: 20m
+        memory: 32Mi
+      limits:
+        memory: 128Mi
+  hivemq:
+    enabled: true
+    tier: infra
+    image: hivemq/hivemq4:4.58.0
+    ports:
+    - name: mqtt
+      port: 1883
+    - name: control
+      port: 8080
+    env:
+      JAVA_OPTS: -Xmx512m
+    resources:
+      requests:
+        memory: 512Mi
+      limits:
+        memory: 1Gi
+  timescale:
+    enabled: true
+    tier: infra
+    image: timescale/timescaledb:2.32.3-pg18
+    ports:
+    - name: pg
+      port: 5432
+    kind: StatefulSet
+    storage:
+      mountPath: /var/lib/postgresql/data
+      size: 20Gi
+    env:
+      POSTGRES_DB: historian
+      POSTGRES_USER: plantax
+      POSTGRES_PASSWORD: plantax
+      PGDATA: /var/lib/postgresql/data/pgdata
+    resources:
+      requests:
+        memory: 512Mi
+      limits:
+        memory: 2Gi
+  oracle:
+    enabled: true
+    tier: infra
+    image: gvenzl/oracle-free:23.26.4-slim-faststart
+    ports:
+    - name: sql
+      port: 1521
+    kind: StatefulSet
+    storage:
+      mountPath: /opt/oracle/oradata
+      size: 16Gi
+    env:
+      ORACLE_PASSWORD: PlantaxSys1
+    resources:
+      requests:
+        memory: 2Gi
+      limits:
+        memory: 3Gi
+  keycloak:
+    enabled: true
+    tier: infra
+    image: keycloak/keycloak:26.8.3
+    ports:
+    - name: http
+      port: 8080
+    env:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HOSTNAME: http://keycloak.plantax.local
+      KC_HEALTH_ENABLED: 'true'
+    resources:
+      requests:
+        memory: 512Mi
+      limits:
+        memory: 1Gi
+    args:
+    - start-dev
+    - --import-realm

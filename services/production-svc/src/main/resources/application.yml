@@ -1,0 +1,90 @@
+server:
+  port: ${PORT:8081}
+  shutdown: graceful
+
+spring:
+  application:
+    name: production-svc
+  datasource:
+    url: ${ORACLE_URL:jdbc:oracle:thin:@oracle:1521/FREEPDB1}
+    username: ${ORACLE_USER:PRODUCTION}
+    password: ${ORACLE_PASSWORD:plantax}
+    hikari:
+      maximum-pool-size: 10
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+          fetch_size: 200
+          batch_size: 50
+        type:
+          preferred_instant_jdbc_type: TIMESTAMP
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:kafka:9092}
+    consumer:
+      group-id: production-svc
+      auto-offset-reset: earliest
+      max-poll-records: 500
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+    listener:
+      missing-topics-fatal: false
+    admin:
+      fail-fast: false
+  task:
+    scheduling:
+      pool:
+        size: 4
+
+plantax:
+  production:
+    sim-url: ${SIM_URL:http://process-sim:8100}
+    zone: ${PLANTAX_PLANT_ZONE:Asia/Seoul}
+    mass-balance-threshold-pct: ${PLANTAX_MASS_BALANCE_THRESHOLD_PCT:2.0}
+    mape-threshold-pct: ${PLANTAX_MAPE_THRESHOLD_PCT:3.0}
+    mape-window: 6
+    mape-min-samples: 3
+    retrain-cooldown: 30m
+    lab-match-tolerance: 2m
+    create-topics: ${PLANTAX_CREATE_TOPICS:true}
+    seed-enabled: ${PLANTAX_SEED_ENABLED:true}
+    seed-days: 30
+    recompute-interval-ms: 15000
+    lab-poll-interval-ms: 30000
+
+springdoc:
+  api-docs:
+    path: /api/production/v3/api-docs
+  swagger-ui:
+    path: /api/production/swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  tracing:
+    sampling:
+      probability: 1.0
+  otlp:
+    metrics:
+      export:
+        enabled: false
+  metrics:
+    tags:
+      application: ${spring.application.name}

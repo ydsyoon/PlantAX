@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plantax.dev/schemas/plant.event.json",
+  "title": "plant.event",
+  "type": "object",
+  "properties": {
+    "eventId": {
+      "type": "string"
+    },
+    "ts": {
+      "type": "integer"
+    },
+    "type": {
+      "enum": [
+        "WO_CREATED",
+        "WO_STATUS",
+        "PTW_STATUS",
+        "GAS_TEST",
+        "MOC",
+        "INCIDENT",
+        "SETPOINT",
+        "SOFTSENSOR_RETRAIN"
+      ]
+    },
+    "source": {
+      "type": "string"
+    },
+    "equipmentId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "refId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "message": {
+      "type": "string"
+    },
+    "payload": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "eventId",
+    "ts",
+    "type",
+    "source"
+  ],
+  "additionalProperties": true
+}

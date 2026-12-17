@@ -1,0 +1,7 @@
+**
+!common/pyproject.toml
+!common/plantax_ai_common/**
+!energy/pyproject.toml
+!energy/plantax_energy/**
+**/__pycache__
+**/*.pyc

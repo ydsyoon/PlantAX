@@ -1,0 +1,610 @@
+{
+  "custom": {},
+  "params": {},
+  "props": {
+    "defaultSize": {
+      "width": 1360,
+      "height": 820
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "backgroundColor": "#1E2228"
+      }
+    },
+    "children": [
+      {
+        "type": "ia.display.view",
+        "meta": {
+          "name": "Header"
+        },
+        "position": {
+          "basis": "56px",
+          "shrink": 0
+        },
+        "props": {
+          "path": "Header",
+          "params": {}
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Body"
+        },
+        "position": {
+          "grow": 1,
+          "basis": "700px"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "backgroundColor": "#1E2228"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Kpis"
+            },
+            "position": {
+              "basis": "250px",
+              "shrink": 0
+            },
+            "props": {
+              "direction": "row",
+              "style": {
+                "padding": "12px",
+                "gap": "12px"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.container.coord",
+                "meta": {
+                  "name": "Mech"
+                },
+                "position": {
+                  "basis": "440px",
+                  "shrink": 0
+                },
+                "props": {
+                  "style": {
+                    "backgroundColor": "#232830",
+                    "border": "1px solid #3A4250",
+                    "borderRadius": "6px"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "MechTitle"
+                    },
+                    "props": {
+                      "text": "P-101 상태",
+                      "style": {
+                        "color": "#E6E9EE",
+                        "fontSize": "16px",
+                        "fontWeight": "bold"
+                      }
+                    },
+                    "position": {
+                      "x": 10,
+                      "y": 6,
+                      "width": 400,
+                      "height": 26
+                    }
+                  },
+                  {
+                    "type": "ia.display.view",
+                    "meta": {
+                      "name": "MechRow0"
+                    },
+                    "position": {
+                      "x": 10,
+                      "y": 36,
+                      "width": 400,
+                      "height": 30
+                    },
+                    "props": {
+                      "path": "Components/TagValue",
+                      "params": {
+                        "tagPath": "[default]CDU-1/P-101/VIB",
+                        "label": "진동 RMS",
+                        "hi": 4.5,
+                        "hihi": 7.1
+                      },
+                      "useDefaultViewWidth": false,
+                      "useDefaultViewHeight": false
+                    }
+                  },
+                  {
+                    "type": "ia.display.view",
+                    "meta": {
+                      "name": "MechRow1"
+                    },
+                    "position": {
+                      "x": 10,
+                      "y": 69,
+                      "width": 400,
+                      "height": 30
+                    },
+                    "props": {
+                      "path": "Components/TagValue",
+                      "params": {
+                        "tagPath": "[default]CDU-1/P-101/BRG_TEMP",
+                        "label": "베어링 온도",
+                        "hi": 80
+                      },
+                      "useDefaultViewWidth": false,
+                      "useDefaultViewHeight": false
+                    }
+                  },
+                  {
+                    "type": "ia.display.view",
+                    "meta": {
+                      "name": "MechRow2"
+                    },
+                    "position": {
+                      "x": 10,
+                      "y": 102,
+                      "width": 400,
+                      "height": 30
+                    },
+                    "props": {
+                      "path": "Components/TagValue",
+                      "params": {
+                        "tagPath": "[default]CDU-1/P-101/CURRENT",
+                        "label": "모터 전류"
+                      },
+                      "useDefaultViewWidth": false,
+                      "useDefaultViewHeight": false
+                    }
+                  },
+                  {
+                    "type": "ia.display.view",
+                    "meta": {
+                      "name": "MechRow3"
+                    },
+                    "position": {
+                      "x": 10,
+                      "y": 135,
+                      "width": 400,
+                      "height": 30
+                    },
+                    "props": {
+                      "path": "Components/TagValue",
+                      "params": {
+                        "tagPath": "[default]CDU-1/P-101/FLOW",
+                        "label": "유량",
+                        "lo": 10
+                      },
+                      "useDefaultViewWidth": false,
+                      "useDefaultViewHeight": false
+                    }
+                  },
+                  {
+                    "type": "ia.display.view",
+                    "meta": {
+                      "name": "MechRow4"
+                    },
+                    "position": {
+                      "x": 10,
+                      "y": 168,
+                      "width": 400,
+                      "height": 30
+                    },
+                    "props": {
+                      "path": "Components/TagValue",
+                      "params": {
+                        "tagPath": "[default]CDU-1/P-101/DISCH_PRESS",
+                        "label": "토출 압력"
+                      },
+                      "useDefaultViewWidth": false,
+                      "useDefaultViewHeight": false
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.container.coord",
+                "meta": {
+                  "name": "Gauge"
+                },
+                "position": {
+                  "basis": "300px",
+                  "shrink": 0
+                },
+                "props": {
+                  "style": {
+                    "backgroundColor": "#232830",
+                    "border": "1px solid #3A4250",
+                    "borderRadius": "6px"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "GTitle"
+                    },
+                    "props": {
+                      "text": "진동 경보 기준 (ISO 10816-3)",
+                      "style": {
+                        "color": "#E6E9EE",
+                        "fontSize": "16px",
+                        "fontWeight": "bold"
+                      }
+                    },
+                    "position": {
+                      "x": 10,
+                      "y": 6,
+                      "width": 280,
+                      "height": 26
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "GBody"
+                    },
+                    "props": {
+                      "text": "경고 4.5 mm/s (Medium)\n고장 7.1 mm/s (Critical)\n베어링 온도 80 °C (High)",
+                      "style": {
+                        "color": "#E6E9EE",
+                        "fontSize": "14px",
+                        "whiteSpace": "pre-line"
+                      }
+                    },
+                    "position": {
+                      "x": 10,
+                      "y": 40,
+                      "width": 280,
+                      "height": 80
+                    }
+                  },
+                  {
+                    "type": "ia.symbol.pump",
+                    "meta": {
+                      "name": "Pump"
+                    },
+                    "position": {
+                      "x": 90,
+                      "y": 120,
+                      "width": 120,
+                      "height": 100
+                    },
+                    "props": {
+                      "appearance": "mimic",
+                      "orientation": "right",
+                      "label": {
+                        "text": "P-101",
+                        "location": "hidden"
+                      },
+                      "value": {
+                        "location": "hidden"
+                      }
+                    },
+                    "propConfig": {
+                      "props.state": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "if(!isGood({[default]CDU-1/P-101/VIB}), 'default', if({[default]CDU-1/P-101/FLOW} < 10, 'stopped', if({[default]CDU-1/P-101/VIB} >= 7.1, 'faulted', 'running')))"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "ia.chart.powerchart",
+            "meta": {
+              "name": "Trend"
+            },
+            "position": {
+              "grow": 1,
+              "basis": "420px"
+            },
+            "props": {
+              "config": {
+                "mode": "realtime",
+                "refreshRate": 1000,
+                "unitOfTime": 15,
+                "measureOfTime": "minutes",
+                "pointCount": 300,
+                "tagBrowserStartPath": "CDU-1/P-101"
+              },
+              "axes": [
+                {
+                  "name": "vib",
+                  "position": "left",
+                  "width": 60,
+                  "color": "#4FC3F7",
+                  "dataFormat": "0,0.##",
+                  "range": {
+                    "auto": false,
+                    "min": 0,
+                    "max": 10
+                  },
+                  "label": {
+                    "text": "VIB mm/s",
+                    "offset": 0,
+                    "font": {
+                      "color": "#4FC3F7",
+                      "size": 12
+                    }
+                  }
+                },
+                {
+                  "name": "temp",
+                  "position": "right",
+                  "width": 60,
+                  "color": "#FFB74D",
+                  "dataFormat": "0,0.##",
+                  "range": {
+                    "auto": false,
+                    "min": 40,
+                    "max": 120
+                  },
+                  "label": {
+                    "text": "BRG °C",
+                    "offset": 0,
+                    "font": {
+                      "color": "#FFB74D",
+                      "size": 12
+                    }
+                  }
+                },
+                {
+                  "name": "amp",
+                  "position": "right",
+                  "width": 60,
+                  "color": "#AED581",
+                  "dataFormat": "0,0.##",
+                  "range": {
+                    "auto": false,
+                    "min": 100,
+                    "max": 140
+                  },
+                  "label": {
+                    "text": "CURRENT A",
+                    "offset": 0,
+                    "font": {
+                      "color": "#AED581",
+                      "size": 12
+                    }
+                  }
+                }
+              ],
+              "pens": [
+                {
+                  "name": "P-101 VIB",
+                  "visible": true,
+                  "enabled": true,
+                  "selectable": true,
+                  "axis": "vib",
+                  "plot": 0,
+                  "display": {
+                    "type": "line",
+                    "interpolation": "curveLinear",
+                    "breakLine": true,
+                    "styles": {
+                      "normal": {
+                        "stroke": {
+                          "color": "#4FC3F7",
+                          "width": 2,
+                          "dashArray": 0,
+                          "opacity": 1
+                        },
+                        "fill": {
+                          "color": "#4FC3F7",
+                          "opacity": 0.2
+                        }
+                      },
+                      "highlighted": {
+                        "stroke": {
+                          "color": "#4FC3F7",
+                          "width": 2,
+                          "dashArray": 0,
+                          "opacity": 1
+                        },
+                        "fill": {
+                          "color": "#4FC3F7",
+                          "opacity": 0.2
+                        }
+                      },
+                      "selected": {
+                        "stroke": {
+                          "color": "#4FC3F7",
+                          "width": 2,
+                          "dashArray": 0,
+                          "opacity": 1
+                        },
+                        "fill": {
+                          "color": "#4FC3F7",
+                          "opacity": 0.2
+                        }
+                      },
+                      "muted": {
+                        "stroke": {
+                          "color": "#4FC3F7",
+                          "width": 1,
+                          "dashArray": 0,
+                          "opacity": 0.4
+                        },
+                        "fill": {
+                          "color": "#4FC3F7",
+                          "opacity": 0.1
+                        }
+                      }
+                    }
+                  },
+                  "data": {
+                    "source": "histprov:PlantHistorian:/prov:default:/tag:CDU-1/P-101/VIB",
+                    "aggregateMode": "default"
+                  }
+                },
+                {
+                  "name": "P-101 BRG_TEMP",
+                  "visible": true,
+                  "enabled": true,
+                  "selectable": true,
+                  "axis": "temp",
+                  "plot": 0,
+                  "display": {
+                    "type": "line",
+                    "interpolation": "curveLinear",
+                    "breakLine": true,
+                    "styles": {
+                      "normal": {
+                        "stroke": {
+                          "color": "#FFB74D",
+                          "width": 2,
+                          "dashArray": 0,
+                          "opacity": 1
+                        },
+                        "fill": {
+                          "color": "#FFB74D",
+                          "opacity": 0.2
+                        }
+                      },
+                      "highlighted": {
+                        "stroke": {
+                          "color": "#FFB74D",
+                          "width": 2,
+                          "dashArray": 0,
+                          "opacity": 1
+                        },
+                        "fill": {
+                          "color": "#FFB74D",
+                          "opacity": 0.2
+                        }
+                      },
+                      "selected": {
+                        "stroke": {
+                          "color": "#FFB74D",
+                          "width": 2,
+                          "dashArray": 0,
+                          "opacity": 1
+                        },
+                        "fill": {
+                          "color": "#FFB74D",
+                          "opacity": 0.2
+                        }
+                      },
+                      "muted": {
+                        "stroke": {
+                          "color": "#FFB74D",
+                          "width": 1,
+                          "dashArray": 0,
+                          "opacity": 0.4
+                        },
+                        "fill": {
+                          "color": "#FFB74D",
+                          "opacity": 0.1
+                        }
+                      }
+                    }
+                  },
+                  "data": {
+                    "source": "histprov:PlantHistorian:/prov:default:/tag:CDU-1/P-101/BRG_TEMP",
+                    "aggregateMode": "default"
+                  }
+                },
+                {
+                  "name": "P-101 CURRENT",
+                  "visible": true,
+                  "enabled": true,
+                  "selectable": true,
+                  "axis": "amp",
+                  "plot": 0,
+                  "display": {
+                    "type": "line",
+                    "interpolation": "curveLinear",
+                    "breakLine": true,
+                    "styles": {
+                      "normal": {
+                        "stroke": {
+                          "color": "#AED581",
+                          "width": 2,
+                          "dashArray": 0,
+                          "opacity": 1
+                        },
+                        "fill": {
+                          "color": "#AED581",
+                          "opacity": 0.2
+                        }
+                      },
+                      "highlighted": {
+                        "stroke": {
+                          "color": "#AED581",
+                          "width": 2,
+                          "dashArray": 0,
+                          "opacity": 1
+                        },
+                        "fill": {
+                          "color": "#AED581",
+                          "opacity": 0.2
+                        }
+                      },
+                      "selected": {
+                        "stroke": {
+                          "color": "#AED581",
+                          "width": 2,
+                          "dashArray": 0,
+                          "opacity": 1
+                        },
+                        "fill": {
+                          "color": "#AED581",
+                          "opacity": 0.2
+                        }
+                      },
+                      "muted": {
+                        "stroke": {
+                          "color": "#AED581",
+                          "width": 1,
+                          "dashArray": 0,
+                          "opacity": 0.4
+                        },
+                        "fill": {
+                          "color": "#AED581",
+                          "opacity": 0.1
+                        }
+                      }
+                    }
+                  },
+                  "data": {
+                    "source": "histprov:PlantHistorian:/prov:default:/tag:CDU-1/P-101/CURRENT",
+                    "aggregateMode": "default"
+                  }
+                }
+              ],
+              "plots": [
+                {
+                  "relativeWeight": 1,
+                  "color": "#20252C",
+                  "markers": []
+                }
+              ],
+              "title": {
+                "text": "P-101 베어링 진동 · 베어링 온도 · 모터 전류 (최근 15분, PlantHistorian)"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

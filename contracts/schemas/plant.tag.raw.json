@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plantax.dev/schemas/plant.tag.raw.json",
+  "title": "plant.tag.raw",
+  "type": "object",
+  "properties": {
+    "timestamp": {
+      "type": "integer"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 255
+    },
+    "site": {
+      "type": "string"
+    },
+    "edge": {
+      "type": "string"
+    },
+    "device": {
+      "type": "string"
+    },
+    "simClockH": {
+      "type": "number"
+    },
+    "historical": {
+      "type": "boolean"
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "integer"
+          },
+          "dataType": {
+            "type": "string"
+          },
+          "value": {},
+          "quality": {
+            "enum": [
+              "GOOD",
+              "UNCERTAIN",
+              "BAD"
+            ]
+          },
+          "properties": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    }
+  },
+  "required": [
+    "timestamp",
+    "metrics"
+  ],
+  "additionalProperties": true
+}

@@ -1,0 +1,22 @@
+<View>
+  <Header value="PlantAX PPE 라벨링 — CCTV 프레임에서 작업자와 보호구를 박스로 표시"/>
+  <Image name="image" value="$image" zoom="true" zoomControl="true" rotateControl="false"/>
+  <RectangleLabels name="label" toName="image" strokeWidth="2" canRotate="false">
+    <Label value="person" background="#1f77b4"/>
+    <Label value="helmet" background="#2ca02c"/>
+    <Label value="no_helmet" background="#d62728"/>
+    <Label value="vest" background="#bcbd22"/>
+    <Label value="no_vest" background="#ff7f0e"/>
+  </RectangleLabels>
+  <Choices name="scene" toName="image" choice="single" showInline="true">
+    <Choice value="day"/>
+    <Choice value="night"/>
+    <Choice value="rain_or_fog"/>
+  </Choices>
+  <Choices name="camera" toName="image" choice="single" showInline="true">
+    <Choice value="CAM-01"/>
+    <Choice value="CAM-02"/>
+    <Choice value="CAM-03"/>
+  </Choices>
+  <TextArea name="note" toName="image" placeholder="가림, 역광 등 라벨 품질 메모" rows="2" maxSubmissions="1"/>
+</View>

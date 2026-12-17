@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plantax.dev/schemas/she.gas.alarm.json",
+  "title": "she.gas.alarm",
+  "type": "object",
+  "properties": {
+    "alarmId": {
+      "type": "string"
+    },
+    "ts": {
+      "type": "integer"
+    },
+    "detectorId": {
+      "type": "string"
+    },
+    "gas": {
+      "enum": [
+        "H2S",
+        "LEL",
+        "O2"
+      ]
+    },
+    "value": {
+      "type": "number"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "level": {
+      "enum": [
+        "NORMAL",
+        "FIRST",
+        "SECOND"
+      ]
+    },
+    "threshold": {
+      "type": "number"
+    },
+    "state": {
+      "enum": [
+        "RAISED",
+        "ESCALATED",
+        "CLEARED"
+      ]
+    }
+  },
+  "required": [
+    "alarmId",
+    "ts",
+    "detectorId",
+    "gas",
+    "value",
+    "level",
+    "state"
+  ],
+  "additionalProperties": true
+}

@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<definitions xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:ns0="http://camunda.org/schema/zeebe/1.0" exporter="Zeebe BPMN Model" exporterVersion="8.10.13" id="definitions_319b9db6-c7a6-4b97-8f16-2c9ca13c4b85" xmlns:modeler="http://camunda.org/schema/modeler/1.0" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.13" targetNamespace="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL">
+  <process id="moc-process" isExecutable="true" name="변경관리(MOC)">
+    <subProcess id="moc-rejected-subprocess" name="moc-rejected-subprocess" triggeredByEvent="true">
+      <startEvent id="moc-rejected-start" isInterrupting="true" name="MOC 반려">
+        <outgoing>sequenceFlow_90442f09-c62e-4315-87a9-66fe458e98e1</outgoing>
+        <messageEventDefinition id="messageEventDefinition_70905fad-9e82-4791-b53c-f4e59c5a9edb" messageRef="message_05a7d6c2-f6f4-4c82-b6f1-67523e64f5fe"/>
+      </startEvent>
+      <endEvent id="moc-rejected-end" name="반려 종료">
+        <incoming>sequenceFlow_90442f09-c62e-4315-87a9-66fe458e98e1</incoming>
+      </endEvent>
+      <sequenceFlow id="sequenceFlow_90442f09-c62e-4315-87a9-66fe458e98e1" sourceRef="moc-rejected-start" targetRef="moc-rejected-end"/>
+    </subProcess>
+    <startEvent id="moc-requested" name="변경 요청">
+      <outgoing>sequenceFlow_d702db44-2f4e-41f4-a61f-ddc96c666eca</outgoing>
+    </startEvent>
+    <intermediateCatchEvent id="moc-approved-event" name="안전관리자 승인">
+      <incoming>sequenceFlow_d702db44-2f4e-41f4-a61f-ddc96c666eca</incoming>
+      <outgoing>sequenceFlow_e5a50407-3db0-46dc-91fc-1dc1aab834d7</outgoing>
+      <messageEventDefinition id="messageEventDefinition_6cdcedce-6097-4ec7-820d-944ef5c0c412" messageRef="message_ea1eac25-894d-49dd-9a08-a887fb1cb4ab"/>
+    </intermediateCatchEvent>
+    <sequenceFlow id="sequenceFlow_d702db44-2f4e-41f4-a61f-ddc96c666eca" sourceRef="moc-requested" targetRef="moc-approved-event"/>
+    <exclusiveGateway id="setpoint-change" name="설정값 변경?">
+      <incoming>sequenceFlow_e5a50407-3db0-46dc-91fc-1dc1aab834d7</incoming>
+      <outgoing>sequenceFlow_8d785c7d-c02f-4078-b73a-93617e34c99e</outgoing>
+      <outgoing>sequenceFlow_8d945cf2-6599-4101-8bbc-5c2b6b53c6f2</outgoing>
+    </exclusiveGateway>
+    <sequenceFlow id="sequenceFlow_e5a50407-3db0-46dc-91fc-1dc1aab834d7" sourceRef="moc-approved-event" targetRef="setpoint-change"/>
+    <sequenceFlow id="sequenceFlow_8d785c7d-c02f-4078-b73a-93617e34c99e" name="SETPOINT" sourceRef="setpoint-change" targetRef="moc-applied-event">
+      <conditionExpression id="conditionExpression_32f26842-9b43-40a5-b51d-e8b9fb0c3053">=changeType = "SETPOINT"</conditionExpression>
+    </sequenceFlow>
+    <intermediateCatchEvent id="moc-applied-event" name="설정값 적용 확인">
+      <incoming>sequenceFlow_8d785c7d-c02f-4078-b73a-93617e34c99e</incoming>
+      <outgoing>sequenceFlow_6bd8e5db-01e5-4020-aa38-f3049d883d6d</outgoing>
+      <messageEventDefinition id="messageEventDefinition_75f14920-4462-47da-aee2-59e554763cac" messageRef="message_e468f8a1-bddc-4920-bcca-4b2f0817fb7d"/>
+    </intermediateCatchEvent>
+    <endEvent id="moc-completed-setpoint" name="변경 완료">
+      <incoming>sequenceFlow_6bd8e5db-01e5-4020-aa38-f3049d883d6d</incoming>
+    </endEvent>
+    <sequenceFlow id="sequenceFlow_6bd8e5db-01e5-4020-aa38-f3049d883d6d" sourceRef="moc-applied-event" targetRef="moc-completed-setpoint"/>
+    <sequenceFlow id="sequenceFlow_8d945cf2-6599-4101-8bbc-5c2b6b53c6f2" name="OTHER" sourceRef="setpoint-change" targetRef="moc-completed">
+      <conditionExpression id="conditionExpression_4b3b2931-62b9-46b0-b8f8-79cfb998c979">=changeType != "SETPOINT"</conditionExpression>
+    </sequenceFlow>
+    <endEvent id="moc-completed" name="변경 완료">
+      <incoming>sequenceFlow_8d945cf2-6599-4101-8bbc-5c2b6b53c6f2</incoming>
+    </endEvent>
+  </process>
+  <message id="message_05a7d6c2-f6f4-4c82-b6f1-67523e64f5fe" name="moc-rejected">
+    <extensionElements>
+      <ns0:subscription correlationKey="=mocNo"/>
+    </extensionElements>
+  </message>
+  <message id="message_ea1eac25-894d-49dd-9a08-a887fb1cb4ab" name="moc-approved">
+    <extensionElements>
+      <ns0:subscription correlationKey="=mocNo"/>
+    </extensionElements>
+  </message>
+  <message id="message_e468f8a1-bddc-4920-bcca-4b2f0817fb7d" name="moc-applied">
+    <extensionElements>
+      <ns0:subscription correlationKey="=mocNo"/>
+    </extensionElements>
+  </message>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_6c977397-f28b-4047-8c9a-de58560a7d50">
+    <bpmndi:BPMNPlane bpmnElement="moc-process" id="BPMNPlane_e96d91cc-209d-4062-b137-fc260e97462c">
+      <bpmndi:BPMNShape bpmnElement="moc-rejected-subprocess" id="BPMNShape_cf22ef6a-3dee-407c-b5cd-fd27a45817c6" isExpanded="true">
+        <dc:Bounds height="200.0" width="350.0" x="100.0" y="250.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="moc-rejected-start" id="BPMNShape_f5c267bb-0e18-4534-93b7-6538fb35d2b8">
+        <dc:Bounds height="36.0" width="36.0" x="150.0" y="332.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="moc-rejected-end" id="BPMNShape_ae9843b9-8f66-49c4-9ec8-140225bc4c4d">
+        <dc:Bounds height="36.0" width="36.0" x="236.0" y="332.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge bpmnElement="sequenceFlow_90442f09-c62e-4315-87a9-66fe458e98e1" id="BPMNEdge_f05c14d9-badf-414a-b63e-5f1b8f56c044">
+        <di:waypoint x="186.0" y="350.0"/>
+        <di:waypoint x="236.0" y="350.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape bpmnElement="moc-requested" id="BPMNShape_1e3d54a1-55b4-46cb-aac5-ba2e60113d5f">
+        <dc:Bounds height="36.0" width="36.0" x="100.0" y="514.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="moc-approved-event" id="BPMNShape_759ba06f-f177-4976-b931-1a5fc7d18517">
+        <dc:Bounds height="36.0" width="36.0" x="186.0" y="514.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge bpmnElement="sequenceFlow_d702db44-2f4e-41f4-a61f-ddc96c666eca" id="BPMNEdge_1cad434c-ac44-45d0-85b8-6817d37c1556">
+        <di:waypoint x="136.0" y="532.0"/>
+        <di:waypoint x="186.0" y="532.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape bpmnElement="setpoint-change" id="BPMNShape_9e68a3dc-bf5f-4ce2-b051-da0b7230300d" isMarkerVisible="true">
+        <dc:Bounds height="50.0" width="50.0" x="272.0" y="507.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge bpmnElement="sequenceFlow_e5a50407-3db0-46dc-91fc-1dc1aab834d7" id="BPMNEdge_086eac64-63d0-4f01-967c-c417560410f8">
+        <di:waypoint x="222.0" y="532.0"/>
+        <di:waypoint x="272.0" y="532.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape bpmnElement="moc-applied-event" id="BPMNShape_72d6c618-5152-45e1-b0d0-9c9f50a82ced">
+        <dc:Bounds height="36.0" width="36.0" x="372.0" y="514.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge bpmnElement="sequenceFlow_8d785c7d-c02f-4078-b73a-93617e34c99e" id="BPMNEdge_2cf7d24c-6cd5-4566-b0ab-f44f97489069">
+        <di:waypoint x="322.0" y="532.0"/>
+        <di:waypoint x="372.0" y="532.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape bpmnElement="moc-completed-setpoint" id="BPMNShape_9b665ac8-c929-41fb-8596-63b2658d9105">
+        <dc:Bounds height="36.0" width="36.0" x="458.0" y="514.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge bpmnElement="sequenceFlow_6bd8e5db-01e5-4020-aa38-f3049d883d6d" id="BPMNEdge_d0f5b3bd-4040-49f2-b8fc-c606c4057e54">
+        <di:waypoint x="408.0" y="532.0"/>
+        <di:waypoint x="458.0" y="532.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape bpmnElement="moc-completed" id="BPMNShape_7fcfcc05-5a6a-4df7-9d9a-9909288efd29">
+        <dc:Bounds height="36.0" width="36.0" x="372.0" y="600.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge bpmnElement="sequenceFlow_8d945cf2-6599-4101-8bbc-5c2b6b53c6f2" id="BPMNEdge_96cfb6ee-c44e-4dea-8313-9006a0612c2f">
+        <di:waypoint x="297.0" y="557.0"/>
+        <di:waypoint x="297.0" y="618.0"/>
+        <di:waypoint x="372.0" y="618.0"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

@@ -1,0 +1,23 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: spring
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: [api-gateway:8080, production-svc:8081, asset-svc:8082, she-svc:8083, historian-svc:8084, batch-svc:8085]
+  - job_name: python
+    metrics_path: /metrics
+    static_configs:
+      - targets: [process-sim:8100, ai-anomaly:8201, ai-softsensor:8202, ai-energy:8203, ai-rag:8204, ai-vision:8205]
+  - job_name: edge
+    metrics_path: /metrics
+    static_configs:
+      - targets: [edge-collector:8110, plant-sim-opcua:8111]
+  - job_name: tempo
+    static_configs:
+      - targets: [tempo:3200]

@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<definitions xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:ns0="http://camunda.org/schema/zeebe/1.0" exporter="Zeebe BPMN Model" exporterVersion="8.10.13" id="definitions_82256e06-52d7-4309-8dd1-5cbb8047c321" xmlns:modeler="http://camunda.org/schema/modeler/1.0" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.13" targetNamespace="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL">
+  <process id="ptw-process" isExecutable="true" name="작업허가(PTW)">
+    <subProcess id="ptw-rejected-subprocess" name="ptw-rejected-subprocess" triggeredByEvent="true">
+      <startEvent id="ptw-rejected-start" isInterrupting="true" name="허가 반려">
+        <outgoing>sequenceFlow_9ad8fb95-f037-4c3e-bab9-8cda49d01eec</outgoing>
+        <messageEventDefinition id="messageEventDefinition_535b3db4-3203-4650-892d-824a47366e25" messageRef="message_72b440fd-928d-4357-9e7f-3fe9a02f869b"/>
+      </startEvent>
+      <endEvent id="ptw-rejected-end" name="반려 종료">
+        <incoming>sequenceFlow_9ad8fb95-f037-4c3e-bab9-8cda49d01eec</incoming>
+      </endEvent>
+      <sequenceFlow id="sequenceFlow_9ad8fb95-f037-4c3e-bab9-8cda49d01eec" sourceRef="ptw-rejected-start" targetRef="ptw-rejected-end"/>
+    </subProcess>
+    <subProcess id="ptw-cancelled-subprocess" name="ptw-cancelled-subprocess" triggeredByEvent="true">
+      <startEvent id="ptw-cancelled-start" isInterrupting="true" name="허가 취소">
+        <outgoing>sequenceFlow_ecb96afa-1570-441b-9159-f797130d8087</outgoing>
+        <messageEventDefinition id="messageEventDefinition_efcce8f7-16ee-4f4e-aa42-268bdda74715" messageRef="message_c15a9f56-b5e3-4373-bf68-fa68461117ea"/>
+      </startEvent>
+      <endEvent id="ptw-cancelled-end" name="취소 종료">
+        <incoming>sequenceFlow_ecb96afa-1570-441b-9159-f797130d8087</incoming>
+      </endEvent>
+      <sequenceFlow id="sequenceFlow_ecb96afa-1570-441b-9159-f797130d8087" sourceRef="ptw-cancelled-start" targetRef="ptw-cancelled-end"/>
+    </subProcess>
+    <startEvent id="ptw-requested" name="작업허가 신청">
+      <outgoing>sequenceFlow_24531693-0955-42a5-93e4-71189e556903</outgoing>
+    </startEvent>
+    <serviceTask id="ptw-risk-assessment-task" name="AI 위험성평가 초안">
+      <extensionElements>
+        <ns0:taskDefinition retries="3" type="ptw-risk-assessment"/>
+      </extensionElements>
+      <incoming>sequenceFlow_24531693-0955-42a5-93e4-71189e556903</incoming>
+      <outgoing>sequenceFlow_813f6f3d-d5af-43a4-abcd-6feaa615661c</outgoing>
+    </serviceTask>
+    <sequenceFlow id="sequenceFlow_24531693-0955-42a5-93e4-71189e556903" sourceRef="ptw-requested" targetRef="ptw-risk-assessment-task"/>
+    <intermediateCatchEvent id="ptw-risk-confirmed-event" name="위험성평가 확정">
+      <incoming>sequenceFlow_813f6f3d-d5af-43a4-abcd-6feaa615661c</incoming>
+      <outgoing>sequenceFlow_d3274ffa-9e15-438a-b950-03c14fa2926d</outgoing>
+      <messageEventDefinition id="messageEventDefinition_8304a15d-49e0-48a6-ba9e-d743fafda135" messageRef="message_7fe2fe7f-e300-445c-98a3-178908ad65c4"/>
+    </intermediateCatchEvent>
+    <sequenceFlow id="sequenceFlow_813f6f3d-d5af-43a4-abcd-6feaa615661c" sourceRef="ptw-risk-assessment-task" targetRef="ptw-risk-confirmed-event"/>
+    <intermediateCatchEvent id="ptw-gas-test-passed-event" name="가스측정 합격">
+      <incoming>sequenceFlow_d3274ffa-9e15-438a-b950-03c14fa2926d</incoming>
+      <outgoing>sequenceFlow_c05ef165-f3db-4866-8776-51467e866ce3</outgoing>
+      <messageEventDefinition id="messageEventDefinition_1df7d0eb-a934-4b5e-a369-0eefe0c359b3" messageRef="message_268e770f-a38a-4315-bcc1-f4cd93ffec95"/>
+    </intermediateCatchEvent>
+    <sequenceFlow id="sequenceFlow_d3274ffa-9e15-438a-b950-03c14fa2926d" sourceRef="ptw-risk-confirmed-event" targetRef="ptw-gas-test-passed-event"/>
+    <intermediateCatchEvent id="ptw-loto-verified-event" name="LOTO 확인">
+      <incoming>sequenceFlow_c05ef165-f3db-4866-8776-51467e866ce3</incoming>
+      <outgoing>sequenceFlow_c8c54dda-2772-46e8-88c1-b493e248e0ff</outgoing>
+      <messageEventDefinition id="messageEventDefinition_1fb6f53d-24ec-466e-b250-f7e43935eae0" messageRef="message_2b0b5883-a3e5-4a85-951e-f98afa0a8625"/>
+    </intermediateCatchEvent>
+    <sequenceFlow id="sequenceFlow_c05ef165-f3db-4866-8776-51467e866ce3" sourceRef="ptw-gas-test-passed-event" targetRef="ptw-loto-verified-event"/>
+    <exclusiveGateway id="approval-join" name="approval-join">
+      <incoming>sequenceFlow_c8c54dda-2772-46e8-88c1-b493e248e0ff</incoming>
+      <incoming>sequenceFlow_fe10b4d9-7a0a-4634-9c0d-4b99156d3127</incoming>
+      <outgoing>sequenceFlow_a7242f8d-f9c4-4e28-bcc0-6e94afe44ddc</outgoing>
+    </exclusiveGateway>
+    <sequenceFlow id="sequenceFlow_c8c54dda-2772-46e8-88c1-b493e248e0ff" sourceRef="ptw-loto-verified-event" targetRef="approval-join"/>
+    <eventBasedGateway id="await-approval" name="승인 대기">
+      <incoming>sequenceFlow_a7242f8d-f9c4-4e28-bcc0-6e94afe44ddc</incoming>
+      <outgoing>sequenceFlow_efac5227-27c0-4262-975b-29e4fbbb5f29</outgoing>
+      <outgoing>sequenceFlow_2253632b-a459-41ac-b0bb-a8b3fee2ab5b</outgoing>
+    </eventBasedGateway>
+    <sequenceFlow id="sequenceFlow_a7242f8d-f9c4-4e28-bcc0-6e94afe44ddc" sourceRef="approval-join" targetRef="await-approval"/>
+    <intermediateCatchEvent id="ptw-approved-event" name="허가자 승인">
+      <incoming>sequenceFlow_efac5227-27c0-4262-975b-29e4fbbb5f29</incoming>
+      <outgoing>sequenceFlow_818a3082-e72c-4d99-a135-4a11885a89e2</outgoing>
+      <messageEventDefinition id="messageEventDefinition_02f9e27b-423f-49a3-a9cb-df46d3fe8463" messageRef="message_928e4f6a-23ed-482c-8d6b-cbc4d647e48b"/>
+    </intermediateCatchEvent>
+    <sequenceFlow id="sequenceFlow_efac5227-27c0-4262-975b-29e4fbbb5f29" sourceRef="await-approval" targetRef="ptw-approved-event"/>
+    <intermediateCatchEvent id="ptw-closed-event" name="작업 종료 확인">
+      <incoming>sequenceFlow_818a3082-e72c-4d99-a135-4a11885a89e2</incoming>
+      <outgoing>sequenceFlow_f8ab15d1-3468-4070-8571-7f6691198644</outgoing>
+      <messageEventDefinition id="messageEventDefinition_de7e3f25-e0f2-4948-9418-0466b5c0a209" messageRef="message_46dfc8b8-d1a8-4ad9-a42a-ba942120756b"/>
+    </intermediateCatchEvent>
+    <sequenceFlow id="sequenceFlow_818a3082-e72c-4d99-a135-4a11885a89e2" sourceRef="ptw-approved-event" targetRef="ptw-closed-event"/>
+    <endEvent id="ptw-completed" name="허가 종료">
+      <incoming>sequenceFlow_f8ab15d1-3468-4070-8571-7f6691198644</incoming>
+    </endEvent>
+    <sequenceFlow id="sequenceFlow_f8ab15d1-3468-4070-8571-7f6691198644" sourceRef="ptw-closed-event" targetRef="ptw-completed"/>
+    <intermediateCatchEvent id="ptw-gas-test-required-event" name="가스측정 유효기간 만료">
+      <incoming>sequenceFlow_2253632b-a459-41ac-b0bb-a8b3fee2ab5b</incoming>
+      <outgoing>sequenceFlow_3b155d12-5231-4196-999e-4e0818c12e26</outgoing>
+      <messageEventDefinition id="messageEventDefinition_c5d595ca-9f55-49e3-981b-5262689ff91c" messageRef="message_71d6583a-9dd2-4e58-9441-63d6b894f2c4"/>
+    </intermediateCatchEvent>
+    <sequenceFlow id="sequenceFlow_2253632b-a459-41ac-b0bb-a8b3fee2ab5b" sourceRef="await-approval" targetRef="ptw-gas-test-required-event"/>
+    <intermediateCatchEvent id="ptw-gas-retest-passed-event" name="재측정 합격">
+      <incoming>sequenceFlow_3b155d12-5231-4196-999e-4e0818c12e26</incoming>
+      <outgoing>sequenceFlow_fe10b4d9-7a0a-4634-9c0d-4b99156d3127</outgoing>
+      <messageEventDefinition id="messageEventDefinition_b4ea8940-3689-47f0-852c-b8ab4e6103e6" messageRef="message_1fc44a73-0689-4fab-8883-d06bb2589910"/>
+    </intermediateCatchEvent>
+    <sequenceFlow id="sequenceFlow_3b155d12-5231-4196-999e-4e0818c12e26" sourceRef="ptw-gas-test-required-event" targetRef="ptw-gas-retest-passed-event"/>
+    <sequenceFlow id="sequenceFlow_fe10b4d9-7a0a-4634-9c0d-4b99156d3127" sourceRef="ptw-gas-retest-passed-event" targetRef="approval-join"/>
+  </process>
+  <message id="message_72b440fd-928d-4357-9e7f-3fe9a02f869b" name="ptw-rejected">
+    <extensionElements>
+      <ns0:subscription correlationKey="=permitNo"/>
+    </extensionElements>
+  </message>
+  <message id="message_c15a9f56-b5e3-4373-bf68-fa68461117ea" name="ptw-cancelled">
+    <extensionElements>
+      <ns0:subscription correlationKey="=permitNo"/>
+    </extensionElements>
+  </message>
+  <message id="message_7fe2fe7f-e300-445c-98a3-178908ad65c4" name="ptw-risk-confirmed">
+    <extensionElements>
+      <ns0:subscription correlationKey="=permitNo"/>
+    </extensionElements>
+  </message>
+  <message id="message_268e770f-a38a-4315-bcc1-f4cd93ffec95" name="ptw-gas-test-passed">
+    <extensionElements>
+      <ns0:subscription correlationKey="=permitNo"/>
+    </extensionElements>
+  </message>
+  <message id="message_2b0b5883-a3e5-4a85-951e-f98afa0a8625" name="ptw-loto-verified">
+    <extensionElements>
+      <ns0:subscription correlationKey="=permitNo"/>
+    </extensionElements>
+  </message>
+  <message id="message_928e4f6a-23ed-482c-8d6b-cbc4d647e48b" name="ptw-approved">
+    <extensionElements>
+      <ns0:subscription correlationKey="=permitNo"/>
+    </extensionElements>
+  </message>
+  <message id="message_46dfc8b8-d1a8-4ad9-a42a-ba942120756b" name="ptw-closed">
+    <extensionElements>
+      <ns0:subscription correlationKey="=permitNo"/>
+    </extensionElements>
+  </message>
+  <message id="message_71d6583a-9dd2-4e58-9441-63d6b894f2c4" name="ptw-gas-test-required">
+    <extensionElements>
+      <ns0:subscription correlationKey="=permitNo"/>
+    </extensionElements>
+  </message>
+  <message id="message_1fc44a73-0689-4fab-8883-d06bb2589910" name="ptw-gas-test-passed">
+    <extensionElements>
+      <ns0:subscription correlationKey="=permitNo"/>
+    </extensionElements>
+  </message>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_52f9deae-310d-499f-a8ac-659a2c0fc7c4">
+    <bpmndi:BPMNPlane bpmnElement="ptw-process" id="BPMNPlane_1cf41319-5f7d-43ef-830c-af6a903d667e">
+      <bpmndi:BPMNShape bpmnElement="ptw-rejected-subprocess" id="BPMNShape_b3921fb8-f73b-4f55-8243-16a90eb6a52b" isExpanded="true">
+        <dc:Bounds height="200.0" width="350.0" x="100.0" y="250.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="ptw-rejected-start" id="BPMNShape_2f640f13-4cd2-4636-90c0-a31b3e7d1bd0">
+        <dc:Bounds height="36.0" width="36.0" x="150.0" y="332.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="ptw-rejected-end" id="BPMNShape_312db307-8a1e-4358-97f5-b8c5b7e6eb78">
+        <dc:Bounds height="36.0" width="36.0" x="236.0" y="332.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge bpmnElement="sequenceFlow_9ad8fb95-f037-4c3e-bab9-8cda49d01eec" id="BPMNEdge_d0a19cc8-a28e-4052-bed1-bfad95a57326">
+        <di:waypoint x="186.0" y="350.0"/>
+        <di:waypoint x="236.0" y="350.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape bpmnElement="ptw-cancelled-subprocess" id="BPMNShape_61554503-f779-4984-8c54-8b5a4c6aa404" isExpanded="true">
+        <dc:Bounds height="200.0" width="350.0" x="100.0" y="500.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="ptw-cancelled-start" id="BPMNShape_5041e873-cbc3-4382-ac16-ed37e75a9f32">
+        <dc:Bounds height="36.0" width="36.0" x="150.0" y="582.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="ptw-cancelled-end" id="BPMNShape_c9f25c16-f8ee-416c-82fc-b048e1dec5b0">
+        <dc:Bounds height="36.0" width="36.0" x="236.0" y="582.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge bpmnElement="sequenceFlow_ecb96afa-1570-441b-9159-f797130d8087" id="BPMNEdge_270d4b06-9fb4-4335-b018-35aca80b0a7a">
+        <di:waypoint x="186.0" y="600.0"/>
+        <di:waypoint x="236.0" y="600.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape bpmnElement="ptw-requested" id="BPMNShape_d4117f2f-1ae2-4445-9b74-29431e801fab">
+        <dc:Bounds height="36.0" width="36.0" x="100.0" y="764.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="ptw-risk-assessment-task" id="BPMNShape_1764175b-65c6-453d-8f43-2449cff6cd66">
+        <dc:Bounds height="80.0" width="100.0" x="186.0" y="742.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge bpmnElement="sequenceFlow_24531693-0955-42a5-93e4-71189e556903" id="BPMNEdge_4d884c90-8120-4c92-a99a-9dce01c02a30">
+        <di:waypoint x="136.0" y="782.0"/>
+        <di:waypoint x="186.0" y="782.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape bpmnElement="ptw-risk-confirmed-event" id="BPMNShape_191d3d77-120d-46c4-9bd7-2b1bcb1b6425">
+        <dc:Bounds height="36.0" width="36.0" x="336.0" y="764.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge bpmnElement="sequenceFlow_813f6f3d-d5af-43a4-abcd-6feaa615661c" id="BPMNEdge_0750e784-b5d9-44aa-ae7e-2e57545f0664">
+        <di:waypoint x="286.0" y="782.0"/>
+        <di:waypoint x="336.0" y="782.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape bpmnElement="ptw-gas-test-passed-event" id="BPMNShape_5644ec86-22ac-45fc-ba2b-f31d3b739954">
+        <dc:Bounds height="36.0" width="36.0" x="422.0" y="764.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge bpmnElement="sequenceFlow_d3274ffa-9e15-438a-b950-03c14fa2926d" id="BPMNEdge_03b5d8eb-5d77-40b1-9d55-76ce0a37c784">
+        <di:waypoint x="372.0" y="782.0"/>
+        <di:waypoint x="422.0" y="782.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape bpmnElement="ptw-loto-verified-event" id="BPMNShape_7bd4e971-bae7-4b14-abcb-8f0a97b9e3f9">
+        <dc:Bounds height="36.0" width="36.0" x="508.0" y="764.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge bpmnElement="sequenceFlow_c05ef165-f3db-4866-8776-51467e866ce3" id="BPMNEdge_52d82791-565e-47d0-bab8-20e3fef77752">
+        <di:waypoint x="458.0" y="782.0"/>
+        <di:waypoint x="508.0" y="782.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape bpmnElement="approval-join" id="BPMNShape_bf8f7da7-baeb-4809-9a8d-07d73fcc0028" isMarkerVisible="true">
+        <dc:Bounds height="50.0" width="50.0" x="594.0" y="757.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge bpmnElement="sequenceFlow_c8c54dda-2772-46e8-88c1-b493e248e0ff" id="BPMNEdge_11399cc9-232e-408c-8cbd-01d828137625">
+        <di:waypoint x="544.0" y="782.0"/>
+        <di:waypoint x="594.0" y="782.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape bpmnElement="await-approval" id="BPMNShape_4cb18351-85b5-44b6-afc3-5fbb965fb294">
+        <dc:Bounds height="50.0" width="50.0" x="694.0" y="757.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge bpmnElement="sequenceFlow_a7242f8d-f9c4-4e28-bcc0-6e94afe44ddc" id="BPMNEdge_8fd8cebb-5f27-4e63-a4a8-d27bb5b22b81">
+        <di:waypoint x="644.0" y="782.0"/>
+        <di:waypoint x="694.0" y="782.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape bpmnElement="ptw-approved-event" id="BPMNShape_2f8d8e9a-0b6e-4c2d-9700-d5852ee7ab52">
+        <dc:Bounds height="36.0" width="36.0" x="794.0" y="764.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge bpmnElement="sequenceFlow_efac5227-27c0-4262-975b-29e4fbbb5f29" id="BPMNEdge_211c0506-9508-404a-b25e-7d3cf19d5930">
+        <di:waypoint x="744.0" y="782.0"/>
+        <di:waypoint x="794.0" y="782.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape bpmnElement="ptw-closed-event" id="BPMNShape_bb861eae-54f5-4c7b-8db9-fb6614f00061">
+        <dc:Bounds height="36.0" width="36.0" x="880.0" y="764.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge bpmnElement="sequenceFlow_818a3082-e72c-4d99-a135-4a11885a89e2" id="BPMNEdge_1677cfe7-a642-48a3-878c-a4cff72c8103">
+        <di:waypoint x="830.0" y="782.0"/>
+        <di:waypoint x="880.0" y="782.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape bpmnElement="ptw-completed" id="BPMNShape_c64968de-d5a0-47cf-89ac-b259e21e51f3">
+        <dc:Bounds height="36.0" width="36.0" x="966.0" y="764.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge bpmnElement="sequenceFlow_f8ab15d1-3468-4070-8571-7f6691198644" id="BPMNEdge_9023f0ac-8de8-4a75-9798-58fcc9fdde76">
+        <di:waypoint x="916.0" y="782.0"/>
+        <di:waypoint x="966.0" y="782.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape bpmnElement="ptw-gas-test-required-event" id="BPMNShape_8871628f-cc08-4b9f-964c-a6618c2518c0">
+        <dc:Bounds height="36.0" width="36.0" x="794.0" y="850.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge bpmnElement="sequenceFlow_2253632b-a459-41ac-b0bb-a8b3fee2ab5b" id="BPMNEdge_781a637a-d471-4c5c-af2e-9ddac91d8717">
+        <di:waypoint x="719.0" y="807.0"/>
+        <di:waypoint x="719.0" y="868.0"/>
+        <di:waypoint x="794.0" y="868.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape bpmnElement="ptw-gas-retest-passed-event" id="BPMNShape_5477fba9-b2fb-4e3d-8db2-b29502789dce">
+        <dc:Bounds height="36.0" width="36.0" x="880.0" y="850.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge bpmnElement="sequenceFlow_3b155d12-5231-4196-999e-4e0818c12e26" id="BPMNEdge_29023d86-df40-4a1c-a13a-5e3e497674cf">
+        <di:waypoint x="830.0" y="868.0"/>
+        <di:waypoint x="880.0" y="868.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="sequenceFlow_fe10b4d9-7a0a-4634-9c0d-4b99156d3127" id="BPMNEdge_d383032f-665e-4fb0-b4b6-1fe5778b0acd">
+        <di:waypoint x="916.0" y="868.0"/>
+        <di:waypoint x="594.0" y="782.0"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

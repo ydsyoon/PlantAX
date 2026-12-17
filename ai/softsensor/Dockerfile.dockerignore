@@ -1,0 +1,7 @@
+**
+!common/pyproject.toml
+!common/plantax_ai_common/**
+!softsensor/pyproject.toml
+!softsensor/plantax_softsensor/**
+**/__pycache__
+**/*.pyc

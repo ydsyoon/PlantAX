@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package plantax.sim.v1;
+
+option csharp_namespace = "PlantAX.Sim.V1";
+
+service PlantSim {
+  rpc StreamTags(StreamTagsRequest) returns (stream TagSnapshot);
+  rpc GetTagMeta(TagMetaRequest) returns (TagMetaList);
+}
+
+message StreamTagsRequest {
+  int32 interval_ms = 1;
+}
+
+message TagSnapshot {
+  int64 ts = 1;
+  int64 sim_time_ms = 2;
+  double sim_clock_h = 3;
+  map<string, double> values = 4;
+}
+
+message TagMetaRequest {}
+
+message TagMeta {
+  string name = 1;
+  string unit = 2;
+  string equipment = 3;
+  string description = 4;
+  string uom = 5;
+  optional double lo = 6;
+  optional double hi = 7;
+}
+
+message TagMetaList {
+  repeated TagMeta tags = 1;
+}

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=78"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "plantax-ai-common"
+version = "1.0.0"
+description = "PlantAX AI 서비스 공통 라이브러리 (설정, Sparkplug 파서, Kafka, MLflow, 합성 데이터, FastAPI 헬퍼)"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "numpy==2.5.5",
+    "scipy==1.18.1",
+    "fastapi==0.168.1",
+    "uvicorn==0.58.0",
+    "pydantic==2.14.4",
+    "httpx==0.29.0",
+    "aiokafka==0.15.0",
+    "prometheus-client==0.27.0",
+    "mlflow==3.18.2",
+]
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0"]
+
+[tool.setuptools.packages.find]
+include = ["plantax_ai_common*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

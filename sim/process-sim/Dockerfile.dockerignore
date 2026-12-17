@@ -1,0 +1,10 @@
+*
+!proto/
+!sim/process-sim/pyproject.toml
+!sim/process-sim/README.md
+!sim/process-sim/scripts/
+!sim/process-sim/src/
+**/__pycache__
+**/*.pyc
+**/*.egg-info
+sim/process-sim/src/plantsim

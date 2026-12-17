@@ -1,0 +1,9 @@
+**/build
+**/.gradle
+**/bin
+**/out
+api-gateway
+historian-svc
+production-svc
+asset-svc
+batch-svc

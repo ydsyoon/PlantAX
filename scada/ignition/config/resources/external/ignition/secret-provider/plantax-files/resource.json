@@ -1,0 +1,19 @@
+{
+  "scope": "A",
+  "description": "File-based secrets mounted read-only into the container (dev defaults only)",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json"
+  ],
+  "attributes": {
+    "lastModification": {
+      "actor": "api-token:plantax-iac:172.19.0.1",
+      "timestamp": "2026-12-17T08:22:33Z"
+    },
+    "uuid": "2eb7f367-1e4b-4f8a-886f-b460a17e7214",
+    "lastModificationSignature": "ad0af02d0fe1bdfe19785a6231b120f687fa0b43105c454acdf80a945992b5dc",
+    "enabled": true
+  }
+}

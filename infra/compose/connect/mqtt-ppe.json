@@ -1,0 +1,17 @@
+{
+  "connector.class": "io.confluent.connect.mqtt.MqttSourceConnector",
+  "tasks.max": "1",
+  "mqtt.server.uri": "tcp://hivemq:1883",
+  "mqtt.topics": "plantax/vision/ppe/#",
+  "kafka.topic": "she.ppe.violation",
+  "mqtt.qos": "1",
+  "mqtt.clean.session.enabled": "false",
+  "mqtt.connect.timeout.seconds": "30",
+  "key.converter": "org.apache.kafka.connect.storage.StringConverter",
+  "value.converter": "org.apache.kafka.connect.converters.ByteArrayConverter",
+  "confluent.topic.bootstrap.servers": "kafka:9092",
+  "confluent.topic.replication.factor": "1",
+  "max.retry.time.ms": "86400000",
+  "retry.backoff.ms": "1000",
+  "retry.backoff.max.ms": "30000"
+}

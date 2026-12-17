@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plantax.dev/schemas/plant.tag.1m.json",
+  "title": "plant.tag.1m",
+  "type": "object",
+  "properties": {
+    "tag": {
+      "type": "string"
+    },
+    "bucket": {
+      "type": "integer"
+    },
+    "avg": {
+      "type": "number"
+    },
+    "min": {
+      "type": "number"
+    },
+    "max": {
+      "type": "number"
+    },
+    "count": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "tag",
+    "bucket",
+    "avg",
+    "min",
+    "max",
+    "count"
+  ],
+  "additionalProperties": false
+}

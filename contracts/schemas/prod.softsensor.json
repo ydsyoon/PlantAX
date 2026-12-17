@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plantax.dev/schemas/prod.softsensor.json",
+  "title": "prod.softsensor",
+  "type": "object",
+  "properties": {
+    "ts": {
+      "type": "integer"
+    },
+    "simClockH": {
+      "type": "number"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "target": {
+      "type": "string"
+    },
+    "value": {
+      "type": "number"
+    },
+    "ciLo": {
+      "type": "number"
+    },
+    "ciHi": {
+      "type": "number"
+    },
+    "modelVersion": {
+      "type": "string"
+    },
+    "shap": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tag": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "tag",
+          "value"
+        ]
+      }
+    }
+  },
+  "required": [
+    "ts",
+    "unit",
+    "target",
+    "value",
+    "ciLo",
+    "ciHi",
+    "modelVersion"
+  ],
+  "additionalProperties": true
+}

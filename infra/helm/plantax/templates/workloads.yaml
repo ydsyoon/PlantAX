@@ -1,0 +1,108 @@
+{{- range $name, $w := .Values.workloads }}
+{{- if $w.enabled }}
+{{- $stateful := eq (default "Deployment" $w.kind) "StatefulSet" }}
+---
+apiVersion: apps/v1
+kind: {{ default "Deployment" $w.kind }}
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "plantax.labels" $ | nindent 4 }}
+    app.kubernetes.io/name: {{ $name }}
+    plantax.io/tier: {{ default "app" $w.tier }}
+spec:
+  replicas: {{ default 1 $w.replicas }}
+  {{- if $stateful }}
+  serviceName: {{ $name }}
+  {{- end }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ $name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ $name }}
+        app.kubernetes.io/part-of: plantax
+        plantax.io/tier: {{ default "app" $w.tier }}
+      annotations:
+        {{- if $w.metricsPath }}
+        prometheus.io/scrape: "true"
+        prometheus.io/path: {{ $w.metricsPath | quote }}
+        prometheus.io/port: {{ (index $w.ports 0).port | quote }}
+        {{- end }}
+    spec:
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: {{ $name }}
+          image: {{ include "plantax.image" (list $ $w $name) | trim }}
+          imagePullPolicy: {{ $.Values.global.imagePullPolicy }}
+          {{- with $w.args }}
+          args:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          ports:
+            {{- range $w.ports }}
+            - name: {{ .name }}
+              containerPort: {{ .port }}
+            {{- end }}
+          env:
+            {{- range $k, $v := $.Values.global.env }}
+            - name: {{ $k }}
+              value: {{ $v | quote }}
+            {{- end }}
+            {{- range $k, $v := $w.env }}
+            - name: {{ $k }}
+              value: {{ $v | quote }}
+            {{- end }}
+          {{- with $w.probe }}
+          readinessProbe:
+            httpGet:
+              path: {{ .path }}
+              port: {{ .port }}
+            initialDelaySeconds: {{ default 10 .initialDelaySeconds }}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: {{ .path }}
+              port: {{ .port }}
+            initialDelaySeconds: {{ add (default 10 .initialDelaySeconds) 60 }}
+            periodSeconds: 20
+            failureThreshold: 6
+          {{- end }}
+          resources:
+            {{- toYaml (default $.Values.global.resources $w.resources) | nindent 12 }}
+          {{- if $w.storage }}
+          volumeMounts:
+            - name: data
+              mountPath: {{ $w.storage.mountPath }}
+          {{- end }}
+  {{- if and $stateful $w.storage }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: {{ $w.storage.size }}
+  {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "plantax.labels" $ | nindent 4 }}
+spec:
+  selector:
+    app.kubernetes.io/name: {{ $name }}
+  ports:
+    {{- range $w.ports }}
+    - name: {{ .name }}
+      port: {{ .port }}
+      targetPort: {{ .port }}
+    {{- end }}
+{{- end }}
+{{- end }}

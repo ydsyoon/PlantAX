@@ -1,0 +1,11 @@
+*
+!proto/
+!edge/global.json
+!edge/Directory.Build.props
+!edge/Directory.Packages.props
+!edge/plant-sim-opcua/
+!edge/edge-collector/
+**/bin/
+**/obj/
+**/pki/
+**/*.db

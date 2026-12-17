@@ -1,0 +1,7 @@
+apiVersion: v2
+name: plantax
+description: PlantAX refinery AI/DT platform (k3s)
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+kubeVersion: ">=1.33.0-0"

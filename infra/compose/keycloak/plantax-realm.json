@@ -1,0 +1,228 @@
+{
+  "realm": "plantax",
+  "displayName": "PlantAX",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": false,
+  "accessTokenLifespan": 3600,
+  "accessTokenLifespanForImplicitFlow": 3600,
+  "ssoSessionIdleTimeout": 36000,
+  "ssoSessionMaxLifespan": 86400,
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "ko",
+    "en"
+  ],
+  "defaultLocale": "ko",
+  "roles": {
+    "realm": [
+      {
+        "name": "OPERATOR",
+        "description": "Control room operator"
+      },
+      {
+        "name": "MAINTAINER",
+        "description": "Maintenance engineer"
+      },
+      {
+        "name": "SAFETY_MANAGER",
+        "description": "Safety and environment manager"
+      },
+      {
+        "name": "PERMIT_AUTHORITY",
+        "description": "Permit-to-work issuing authority"
+      },
+      {
+        "name": "ADMIN",
+        "description": "Platform administrator"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "plantax-web",
+      "name": "PlantAX web consoles",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": true,
+      "fullScopeAllowed": true,
+      "rootUrl": "http://localhost:3000",
+      "baseUrl": "/",
+      "redirectUris": [
+        "http://localhost:3000/*",
+        "http://localhost:3001/*",
+        "http://localhost:3002/*",
+        "http://localhost:5173/*",
+        "http://localhost:5174/*",
+        "http://localhost:5175/*"
+      ],
+      "webOrigins": [
+        "http://localhost:3000",
+        "http://localhost:3001",
+        "http://localhost:3002",
+        "http://localhost:5173",
+        "http://localhost:5174",
+        "http://localhost:5175"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3000/*##http://localhost:3001/*##http://localhost:3002/*##http://localhost:5173/*##http://localhost:5174/*##http://localhost:5175/*",
+        "access.token.lifespan": "3600"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "basic",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access",
+        "microprofile-jwt"
+      ]
+    },
+    {
+      "clientId": "plantax-cli",
+      "name": "PlantAX demo scripts and tests",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": true,
+      "attributes": {
+        "access.token.lifespan": "3600"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "basic",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access",
+        "microprofile-jwt"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "op1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Operator",
+      "lastName": "One",
+      "email": "op1@plantax.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "op1",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-plantax",
+        "OPERATOR"
+      ]
+    },
+    {
+      "username": "mt1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Maintainer",
+      "lastName": "One",
+      "email": "mt1@plantax.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "mt1",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-plantax",
+        "MAINTAINER"
+      ]
+    },
+    {
+      "username": "sm1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Safety",
+      "lastName": "Manager",
+      "email": "sm1@plantax.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "sm1",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-plantax",
+        "SAFETY_MANAGER"
+      ]
+    },
+    {
+      "username": "pa1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Permit",
+      "lastName": "Authority",
+      "email": "pa1@plantax.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "pa1",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-plantax",
+        "PERMIT_AUTHORITY"
+      ]
+    },
+    {
+      "username": "admin1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Platform",
+      "lastName": "Admin",
+      "email": "admin1@plantax.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin1",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-plantax",
+        "OPERATOR",
+        "MAINTAINER",
+        "SAFETY_MANAGER",
+        "PERMIT_AUTHORITY",
+        "ADMIN"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>PlantAX.PlantSimOpcUa</RootNamespace>
+    <AssemblyName>PlantAX.PlantSimOpcUa</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Server" />
+    <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Configuration" />
+    <PackageReference Include="Grpc.Net.Client" />
+    <PackageReference Include="Google.Protobuf" />
+    <PackageReference Include="Grpc.Tools" PrivateAssets="All" />
+    <PackageReference Include="prometheus-net.AspNetCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <Protobuf Include="../../proto/plantsim/v1/plantsim.proto" GrpcServices="Both" ProtoRoot="../../proto" Link="Protos/plantsim.proto" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="PlantAX.PlantSimOpcUa.Tests" />
+  </ItemGroup>
+</Project>

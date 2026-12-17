@@ -1,0 +1,70 @@
+server:
+  port: ${PORT:8084}
+  shutdown: graceful
+
+spring:
+  application:
+    name: historian-svc
+  datasource:
+    url: ${TSDB_URL:jdbc:postgresql://timescale:5432/historian}
+    username: ${TSDB_USER:plantax}
+    password: ${TSDB_PASSWORD:plantax}
+    hikari:
+      maximum-pool-size: 10
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:kafka:9092}
+    consumer:
+      group-id: historian-svc
+      auto-offset-reset: earliest
+      max-poll-records: 1000
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        linger.ms: 20
+    listener:
+      missing-topics-fatal: false
+    admin:
+      fail-fast: false
+
+plantax:
+  historian:
+    sim-url: ${SIM_URL:http://process-sim:8100}
+    rollup-grace: ${PLANTAX_ROLLUP_GRACE:5s}
+    late-bucket-quiet-period: 5s
+    create-topics: ${PLANTAX_CREATE_TOPICS:true}
+    ws-allowed-origin-patterns: ${PLANTAX_WS_ALLOWED_ORIGINS:*}
+    series-max-points-per-tag: 50000
+    listener-concurrency: 3
+
+springdoc:
+  api-docs:
+    path: /api/historian/v3/api-docs
+  swagger-ui:
+    path: /api/historian/swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  tracing:
+    sampling:
+      probability: 1.0
+  otlp:
+    metrics:
+      export:
+        enabled: false
+  metrics:
+    tags:
+      application: ${spring.application.name}

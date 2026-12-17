@@ -1,0 +1,180 @@
+[
+  {
+    "id": "tab-field",
+    "type": "tab",
+    "label": "현장 연계 (Field Integration)",
+    "disabled": false,
+    "info": "가스감지기 Modbus→MQTT 값을 공학단위로 변환해 현장 경광등 명령을 내리고, 레거시 LIMS의 HTTP 입력을 표준 이벤트로 변환한다."
+  },
+  {
+    "id": "broker-hivemq",
+    "type": "mqtt-broker",
+    "name": "HiveMQ DMZ",
+    "broker": "hivemq",
+    "port": "1883",
+    "clientid": "node-red-field",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "5",
+    "keepalive": "60",
+    "cleansession": true
+  },
+  {
+    "id": "in-gas",
+    "type": "mqtt in",
+    "z": "tab-field",
+    "name": "가스감지기 (HiveMQ Edge 브리지)",
+    "topic": "plantax/gas/+/+",
+    "qos": "1",
+    "datatype": "auto-detect",
+    "broker": "broker-hivemq",
+    "nl": false,
+    "rap": true,
+    "inputs": 0,
+    "x": 180,
+    "y": 100,
+    "wires": [
+      [
+        "fn-eng"
+      ]
+    ]
+  },
+  {
+    "id": "fn-eng",
+    "type": "function",
+    "z": "tab-field",
+    "name": "정수→공학단위·경보단계",
+    "func": "const parts = msg.topic.split('/');\nconst detectorId = parts[2];\nconst gas = parts[3];\nlet raw = msg.payload;\nif (typeof raw === 'string') { raw = JSON.parse(raw); }\nlet value = raw.value;\nif (Array.isArray(value)) { value = value[0].value; }\nconst engineering = Number(value) / 10;\nconst limits = { H2S: { first: 10, second: 15 }, LEL: { first: 10, second: 25 } };\nlet level = 'NORMAL';\nif (gas === 'O2') {\n  if (engineering < 18.0) { level = 'SECOND'; } else if (engineering < 19.5 || engineering > 23.5) { level = 'FIRST'; }\n} else if (limits[gas]) {\n  if (engineering >= limits[gas].second) { level = 'SECOND'; } else if (engineering >= limits[gas].first) { level = 'FIRST'; }\n}\nconst key = `${detectorId}.${gas}`;\nconst previous = context.get(key) || 'NORMAL';\ncontext.set(key, level);\nmsg.payload = { detectorId, gas, value: engineering, level, ts: raw.timestamp || Date.now() };\nreturn previous === level ? [msg, null] : [msg, { topic: `plantax/field/beacon/${detectorId}`, payload: { detectorId, gas, level, pattern: level === 'SECOND' ? 'RED_FLASH' : level === 'FIRST' ? 'AMBER' : 'OFF' } }];",
+    "outputs": 2,
+    "x": 440,
+    "y": 100,
+    "wires": [
+      [
+        "dbg-gas"
+      ],
+      [
+        "out-beacon",
+        "dbg-beacon"
+      ]
+    ]
+  },
+  {
+    "id": "out-beacon",
+    "type": "mqtt out",
+    "z": "tab-field",
+    "name": "현장 경광등 명령",
+    "topic": "",
+    "qos": "1",
+    "retain": "true",
+    "broker": "broker-hivemq",
+    "x": 720,
+    "y": 140,
+    "wires": []
+  },
+  {
+    "id": "dbg-gas",
+    "type": "debug",
+    "z": "tab-field",
+    "name": "gas",
+    "active": false,
+    "complete": "payload",
+    "x": 690,
+    "y": 60,
+    "wires": []
+  },
+  {
+    "id": "dbg-beacon",
+    "type": "debug",
+    "z": "tab-field",
+    "name": "beacon",
+    "active": true,
+    "complete": "payload",
+    "x": 700,
+    "y": 180,
+    "wires": []
+  },
+  {
+    "id": "http-lims",
+    "type": "http in",
+    "z": "tab-field",
+    "name": "레거시 LIMS CSV 수신",
+    "url": "/field/lims",
+    "method": "post",
+    "upload": false,
+    "x": 170,
+    "y": 260,
+    "wires": [
+      [
+        "fn-lims"
+      ]
+    ]
+  },
+  {
+    "id": "fn-lims",
+    "type": "function",
+    "z": "tab-field",
+    "name": "CSV → 표준 실험실 이벤트",
+    "func": "const lines = String(msg.payload).trim().split(/\\r?\\n/);\nconst header = lines.shift().split(',').map(h => h.trim());\nconst samples = lines.filter(l => l.trim()).map(line => {\n  const cells = line.split(',').map(c => c.trim());\n  const row = Object.fromEntries(header.map((h, i) => [h, cells[i]]));\n  return { sampleId: row.sample_id, sampleTs: Date.parse(row.sampled_at), t95: Number(row.t95_c), source: 'LEGACY_LIMS' };\n});\nmsg.samples = samples;\nmsg.payload = { accepted: samples.length, samples };\nreturn msg;",
+    "outputs": 1,
+    "x": 420,
+    "y": 260,
+    "wires": [
+      [
+        "http-lims-resp",
+        "split-lims"
+      ]
+    ]
+  },
+  {
+    "id": "http-lims-resp",
+    "type": "http response",
+    "z": "tab-field",
+    "name": "",
+    "statusCode": "202",
+    "x": 660,
+    "y": 240,
+    "wires": []
+  },
+  {
+    "id": "split-lims",
+    "type": "change",
+    "z": "tab-field",
+    "name": "토픽 설정",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "samples",
+        "tot": "msg"
+      },
+      {
+        "t": "set",
+        "p": "topic",
+        "pt": "msg",
+        "to": "plantax/field/lims",
+        "tot": "str"
+      }
+    ],
+    "x": 650,
+    "y": 290,
+    "wires": [
+      [
+        "out-lims"
+      ]
+    ]
+  },
+  {
+    "id": "out-lims",
+    "type": "mqtt out",
+    "z": "tab-field",
+    "name": "LIMS 이벤트 발행",
+    "topic": "",
+    "qos": "1",
+    "retain": "false",
+    "broker": "broker-hivemq",
+    "x": 850,
+    "y": 290,
+    "wires": []
+  }
+]

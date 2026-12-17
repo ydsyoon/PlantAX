@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plantax.dev/schemas/asset.anomaly.json",
+  "title": "asset.anomaly",
+  "type": "object",
+  "properties": {
+    "eventId": {
+      "type": "string"
+    },
+    "ts": {
+      "type": "integer"
+    },
+    "simClockH": {
+      "type": "number"
+    },
+    "equipmentId": {
+      "type": "string"
+    },
+    "score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "threshold": {
+      "type": "number"
+    },
+    "severity": {
+      "enum": [
+        "NORMAL",
+        "WARNING",
+        "CRITICAL"
+      ]
+    },
+    "rulHours": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "contributions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tag": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "tag",
+          "value"
+        ]
+      }
+    },
+    "modelVersion": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "eventId",
+    "ts",
+    "equipmentId",
+    "score",
+    "threshold",
+    "severity",
+    "contributions",
+    "modelVersion"
+  ],
+  "additionalProperties": true
+}
